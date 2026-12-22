@@ -5,3 +5,4 @@ dist-*/
 *.user
 .vscode/
 .idea/
+vendor/
