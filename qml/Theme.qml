@@ -27,6 +27,10 @@ QtObject {
         return event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Select
     }
 
+    function isBack(event) {
+        return event.key === Qt.Key_Escape || event.key === Qt.Key_Back || event.key === Qt.Key_Cancel || event.key === Qt.Key_Exit
+    }
+
     // Letter shortcuts have to work in the Russian keyboard layout too: same physical keys.
     function letter(event) {
         const map = { "а": "f", "в": "d", "ь": "m" }

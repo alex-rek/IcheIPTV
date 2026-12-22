@@ -266,11 +266,22 @@ FocusScope {
             color: Theme.danger
         }
 
+        OkHold {
+            id: hold
+            onTapped: if (root.selected >= 0) root.choose()
+            onHeld: root.app.toggleFavorite(root.selected)
+        }
+        onActiveFocusChanged: hold.cancel()
+        Keys.onReleased: event => {
+            if (Theme.isOk(event)) {
+                hold.release(event)
+                event.accepted = true
+            }
+        }
         Keys.onPressed: event => {
             const page = Math.max(1, Math.floor(height / 55) - 1)
             if (Theme.isOk(event)) {
-                if (!event.isAutoRepeat && root.selected >= 0)
-                    root.choose()
+                hold.press(event)
             } else if (event.key === Qt.Key_Right) {
                 root.move(1)
             } else if (event.key === Qt.Key_Left) {
@@ -283,7 +294,7 @@ FocusScope {
                 currentIndex = Math.max(0, currentIndex - page)
             } else if (event.key === Qt.Key_Home) {
                 root.goNow()
-            } else if (event.key === Qt.Key_Escape || event.key === Qt.Key_Back) {
+            } else if (Theme.isBack(event) || event.key === Qt.Key_Backspace) {
                 root.app.openView("channels")
             } else if (event.key === Qt.Key_Menu || Theme.letter(event) === "d") {
                 root.app.toggleFavorite(root.selected)

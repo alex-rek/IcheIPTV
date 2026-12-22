@@ -91,7 +91,10 @@ ApplicationWindow {
         return true
     }
     function toggleFavorite(index) {
+        if (index === undefined || index < 0)
+            return
         library.toggleFavorite(index)
+        toast.show(library.channel(index).favorite ? qsTr("Добавлено в избранное") : qsTr("Убрано из избранного"))
         if (playing.index === index)
             playing = library.channel(index)
     }
@@ -189,6 +192,15 @@ ApplicationWindow {
                     Keys.onRightPressed: index < 2 ? tabButtons.itemAt(index + 1).forceActiveFocus()
                                                    : search.visible && search.forceActiveFocus()
                     Keys.onLeftPressed: if (index > 0) tabButtons.itemAt(index - 1).forceActiveFocus()
+                    Keys.onPressed: event => {
+                        if (!Theme.isBack(event) && event.key !== Qt.Key_Backspace)
+                            return
+                        event.accepted = true
+                        if (root.view === "channels")
+                            exitDialog.open()
+                        else
+                            root.openView("channels")
+                    }
                 }
             }
         }
@@ -202,17 +214,20 @@ ApplicationWindow {
             y: 16
             visible: root.view !== "sources"
             placeholderText: qsTr("Поиск канала")
-            onTextEdited: searchDelay.restart()
+            submitOnDone: true
+            onTextChanged: searchDelay.restart()
+            onAccepted: {
+                searchDelay.stop()
+                library.channels.search = text
+                root.currentView().enter()
+            }
             Keys.onDownPressed: root.currentView().enter()
-            Keys.onReturnPressed: root.currentView().enter()
-            Keys.onEnterPressed: root.currentView().enter()
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Left && cursorPosition === 0) {
                     tabButtons.itemAt(2).forceActiveFocus()
                     event.accepted = true
-                } else if (event.key === Qt.Key_Escape) {
-                    clear()
-                    library.channels.search = ""
+                } else if (Theme.isBack(event)) {
+                    root.clearSearch()
                     root.currentView().enter()
                     event.accepted = true
                 }
@@ -268,6 +283,9 @@ ApplicationWindow {
         }
     }
 
+    function openKeyboard(field) {
+        keyboard.open(field)
+    }
     function focusHeader() {
         tabButtons.itemAt(view === "guide" ? 1 : view === "sources" ? 2 : 0).forceActiveFocus()
     }
@@ -376,6 +394,16 @@ ApplicationWindow {
             font.pixelSize: Theme.large
         }
         Timer { id: toastTimer; interval: 1800 }
+    }
+
+    Keyboard {
+        id: keyboard
+        anchors.fill: parent
+    }
+    ExitDialog {
+        id: exitDialog
+        anchors.fill: parent
+        onCancelled: root.focusHeader()
     }
 
     Shortcut { sequence: "F11"; onActivated: root.toggleWindow() }

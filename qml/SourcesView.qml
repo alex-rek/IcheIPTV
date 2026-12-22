@@ -40,7 +40,7 @@ FocusScope {
     Keys.onPressed: event => {
         const down = event.key === Qt.Key_Down || event.key === Qt.Key_Right
         const up = event.key === Qt.Key_Up || event.key === Qt.Key_Left
-        if (event.key === Qt.Key_Escape || event.key === Qt.Key_Back) {
+        if (Theme.isBack(event)) {
             if (library.sources.length)
                 app.openView("channels")
         } else if (up && nameField.activeFocus) {
@@ -104,6 +104,7 @@ FocusScope {
                 spacing: 8
                 Field {
                     id: locationField
+                    latin: true
                     width: parent.width - fileButton.width - 8
                     placeholderText: qsTr("Ссылка на плейлист или путь к файлу")
                     onAccepted: root.save()
@@ -116,12 +117,14 @@ FocusScope {
             }
             Field {
                 id: epgField
+                latin: true
                 width: parent.width
                 placeholderText: qsTr("Ссылка на телепрограмму XMLTV (если пусто, берётся из плейлиста)")
                 onAccepted: root.save()
             }
             Field {
                 id: agentField
+                latin: true
                 width: parent.width
                 placeholderText: qsTr("User-Agent (только если его требует провайдер)")
                 onAccepted: root.save()

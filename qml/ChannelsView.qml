@@ -104,7 +104,7 @@ FocusScope {
                     channelList.forceActiveFocus()
             } else if (event.key === Qt.Key_Right && channelList.count) {
                 channelList.forceActiveFocus()
-            } else if (event.key === Qt.Key_Up && currentIndex === 0) {
+            } else if (event.key === Qt.Key_Up && currentIndex === 0 || Theme.isBack(event) || event.key === Qt.Key_Backspace) {
                 root.app.focusHeader()
             } else {
                 return
@@ -132,10 +132,17 @@ FocusScope {
             function onModelAboutToBeReset() { channelList.keepRow = channelList.currentIndex }
             // Later, because the view resets its own index in response to the same signal.
             function onModelReset() { Qt.callLater(channelList.restoreRow) }
+            function onFilterChanged() { Qt.callLater(channelList.startRow) }
+        }
+        // Another group or search: begin at the running channel if it is there, otherwise at the top.
+        function startRow() {
+            const playing = root.app.playing.index === undefined || root.library.channels.search
+                ? -1 : root.library.channels.rowOf(root.app.playing.index)
+            currentIndex = count ? Math.max(0, playing) : -1
         }
         function restoreRow() {
             if (count && currentIndex < 0)
-                currentIndex = Math.max(0, Math.min(root.library.channels.search ? 0 : keepRow, count - 1))
+                currentIndex = Math.max(0, Math.min(keepRow, count - 1))
             if (!count && activeFocus)
                 groupList.forceActiveFocus()
         }
@@ -249,11 +256,29 @@ FocusScope {
             }
         }
 
+        OkHold {
+            id: hold
+            onTapped: if (root.selected >= 0) root.app.choose(root.selected)
+            onHeld: root.app.toggleFavorite(root.selected)
+        }
+        onActiveFocusChanged: hold.cancel()
+        Keys.onReleased: event => {
+            if (Theme.isOk(event)) {
+                hold.release(event)
+                event.accepted = true
+            }
+        }
         Keys.onPressed: event => {
             const page = Math.max(1, Math.floor(height / 64) - 1)
             if (Theme.isOk(event)) {
-                if (!event.isAutoRepeat && root.selected >= 0)
-                    root.app.choose(root.selected)
+                hold.press(event)
+            } else if (Theme.isBack(event) || event.key === Qt.Key_Backspace) {
+                if (root.library.channels.search)
+                    root.app.clearSearch()
+                else
+                    groupList.forceActiveFocus()
+            } else if (event.key === Qt.Key_Right) {
+                root.app.openPlayer() // the preview is on the right
             } else if (event.key === Qt.Key_Left) {
                 groupList.forceActiveFocus()
             } else if (event.key === Qt.Key_Up && currentIndex <= 0) {
@@ -292,7 +317,7 @@ FocusScope {
                 : !root.library.sources.length ? qsTr("Плейлистов пока нет. Добавьте свой на вкладке «Плейлисты».")
                 : root.library.channels.search ? qsTr("Ничего не найдено")
                 : root.library.error && !root.library.channelCount ? root.library.error
-                : root.library.channels.group === "*fav" ? qsTr("Чтобы добавить канал в избранное, нажмите на звёздочку или клавишу D")
+                : root.library.channels.group === "*fav" ? qsTr("Чтобы добавить канал в избранное, удерживайте OK (Enter) или нажмите на звёздочку")
                 : qsTr("Здесь пока пусто")
         }
     }

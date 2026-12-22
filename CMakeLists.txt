@@ -47,7 +47,7 @@ else()
     qt_add_executable(icheiptv src/main.cpp)
 endif()
 
-set(QML_NAMES Main Theme Btn Field Logo ChannelsView GuideView SourcesView PlayerOverlay)
+set(QML_NAMES Main Theme Btn Field Logo Keyboard OkHold ExitDialog ChannelsView GuideView SourcesView PlayerOverlay)
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set(QML_PATHS)
 foreach(name IN LISTS QML_NAMES)

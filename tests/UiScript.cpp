@@ -36,6 +36,15 @@ void step(QQuickWindow *window, std::shared_ptr<QStringList> steps)
     } else if (verb == QLatin1String("key")) {
         const QKeyCombination combination = QKeySequence(arg)[0];
         press(window, combination.key(), arg.size() == 1 ? arg.toLower() : QString());
+    } else if (verb == QLatin1String("hold")) {
+        const int key = QKeySequence(arg)[0].key();
+        QKeyEvent down(QEvent::KeyPress, key, Qt::NoModifier);
+        QCoreApplication::sendEvent(window, &down);
+        QTimer::singleShot(900, window, [window, key]() {
+            QKeyEvent up(QEvent::KeyRelease, key, Qt::NoModifier);
+            QCoreApplication::sendEvent(window, &up);
+        });
+        delay = 1000;
     } else if (verb == QLatin1String("text")) {
         for (const QChar c : arg)
             press(window, c.toUpper().unicode(), c);

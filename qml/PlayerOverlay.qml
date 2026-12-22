@@ -89,7 +89,7 @@ FocusScope {
                 root.app.zap(event.key === Qt.Key_Up || event.key === Qt.Key_PageUp ? -1 : 1)
             } else if (event.key === Qt.Key_Down || event.key === Qt.Key_PageDown || event.key === Qt.Key_ChannelDown) {
                 root.app.zap(event.key === Qt.Key_Down || event.key === Qt.Key_PageDown ? 1 : -1)
-            } else if (event.key === Qt.Key_Escape || event.key === Qt.Key_Back || event.key === Qt.Key_Backspace) {
+            } else if (Theme.isBack(event) || event.key === Qt.Key_Backspace) {
                 root.app.closePlayer()
             } else if (!root.common(event)) {
                 return
@@ -231,7 +231,7 @@ FocusScope {
                         const i = visible.findIndex(b => b.activeFocus) + (right ? 1 : -1)
                         if (i >= 0 && i < visible.length)
                             visible[i].forceActiveFocus()
-                    } else if (event.key === Qt.Key_Escape || event.key === Qt.Key_Back || event.key === Qt.Key_Backspace) {
+                    } else if (Theme.isBack(event) || event.key === Qt.Key_Backspace) {
                         root.hide()
                     } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
                         keys.forceActiveFocus()
