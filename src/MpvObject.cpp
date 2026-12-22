@@ -6,6 +6,7 @@
 
 #include "Proxy.h"
 #include "core/HlsMaster.h"
+#include "core/StreamPage.h"
 
 #include <QLocale>
 #include <QMetaObject>
@@ -379,13 +380,16 @@ void MpvObject::command(const QStringList &args)
     mpv_command_async(m_mpv, 0, argv.data());
 }
 
-void MpvObject::play(const QString &url, const QString &userAgent, const QString &referrer, bool pickQuality,
+void MpvObject::play(const QString &url, const QString &channelAgent, const QString &referrer, bool pickQuality,
                      bool viaProxy)
 {
     cancelLookup();
     const Proxy *proxy = Proxy::instance();
     m_net.setProxy(viaProxy && !bypassesProxy(QUrl(url).host()) ? proxy->server() : QNetworkProxy(QNetworkProxy::NoProxy));
     m_subtitlesPicked = false;
+    const bool page = !pageStreamRequest(QUrl(url)).isEmpty();
+    // VK signs the stream for the program that asked, and turns a browser's name away.
+    const QString userAgent = !vkLiveChannel(QUrl(url)).isEmpty() ? QStringLiteral("IcheIPTV/" ICHEIPTV_VERSION) : channelAgent;
     // "%length%value" needs no escaping, whatever the value contains.
     const auto opt = [](const char *key, const QString &value) {
         return QStringLiteral("%1=%%2%%3").arg(QLatin1String(key), QString::number(value.toUtf8().size()), value);
@@ -396,7 +400,7 @@ void MpvObject::play(const QString &url, const QString &userAgent, const QString
 #ifndef Q_OS_WIN
     // FFmpeg 7 of Debian takes the end of every playlist for a broken connection and asks for it again and again, so
     // many HLS channels never start. HLS repeats lost pieces by itself.
-    if (QUrl(url).path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive))
+    if (QUrl(url).path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive) || page)
         options << opt("stream-lavf-o", QStringLiteral("reconnect=0"));
 #endif
     if (!userAgent.isEmpty())
@@ -404,14 +408,12 @@ void MpvObject::play(const QString &url, const QString &userAgent, const QString
     if (!referrer.isEmpty())
         options << opt("referrer", referrer);
     m_pendingLoad = {QStringLiteral("loadfile"), url, QStringLiteral("replace"), QStringLiteral("-1"), options.join(u',')};
-    const QUrl address(url);
-    if (pickQuality && !m_noChoice.contains(address) && address.scheme().startsWith(QLatin1String("http"))
-        && address.path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive)) {
-        m_masterRequest.setUrl(address);
-        m_masterRequest.setHeader(QNetworkRequest::UserAgentHeader,
-                                  userAgent.isEmpty() ? QStringLiteral("IcheIPTV/" ICHEIPTV_VERSION) : userAgent);
-        m_masterRequest.setRawHeader("Referer", referrer.toUtf8());
-    }
+    m_pickQuality = pickQuality;
+    m_page = page ? QUrl(url) : QUrl();
+    m_masterRequest.setHeader(QNetworkRequest::UserAgentHeader,
+                              userAgent.isEmpty() ? QStringLiteral("IcheIPTV/" ICHEIPTV_VERSION) : userAgent);
+    m_masterRequest.setRawHeader("Referer", referrer.toUtf8());
+    lookUpQuality();
     setLoading(true);
 
     // mpv's video output fails for good when a file is loaded before the render context exists, so wait for it.
@@ -425,8 +427,46 @@ void MpvObject::play(const QString &url, const QString &userAgent, const QString
 #endif
 }
 
+// Asks for the list of qualities first, if the pending address may have one.
+void MpvObject::lookUpQuality()
+{
+    const QUrl address(m_pendingLoad.value(1));
+    if (m_pickQuality && !m_noChoice.contains(address) && address.scheme().startsWith(QLatin1String("http"))
+        && address.path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive))
+        m_masterRequest.setUrl(address);
+}
+
+// A page stands for the channel, and the address of the stream is new every time.
+void MpvObject::loadPage()
+{
+    const QUrl page = std::exchange(m_page, QUrl());
+    QNetworkRequest request = m_masterRequest;
+    request.setUrl(pageStreamRequest(page));
+    QNetworkReply *reply = m_net.get(request);
+    m_masterReply = reply;
+    connect(reply, &QNetworkReply::finished, this, [this, reply, page]() {
+        m_masterReply = nullptr;
+        reply->deleteLater();
+        const PageStream stream = parsePageStream(page, reply->readAll());
+        if (!stream.url.isEmpty()) {
+            m_pendingLoad[1] = stream.url.toString(QUrl::FullyEncoded);
+            if (m_pickQuality) // the path does not always end like that of a playlist
+                m_masterRequest.setUrl(stream.url);
+            load();
+            return;
+        }
+        m_pendingLoad.clear();
+        setLoading(false);
+        if (stream.refusal.isEmpty())
+            emit playbackFailed();
+        else
+            emit playbackRefused(stream.refusal);
+    });
+}
+
 void MpvObject::cancelLookup()
 {
+    m_page.clear();
     m_masterRequest = QNetworkRequest();
     if (m_masterReply) {
         m_masterReply->disconnect(this);
@@ -438,6 +478,10 @@ void MpvObject::cancelLookup()
 
 void MpvObject::load()
 {
+    if (!m_page.isEmpty()) {
+        loadPage();
+        return;
+    }
     if (m_masterRequest.url().isEmpty()) {
         command(std::exchange(m_pendingLoad, {}));
         return;

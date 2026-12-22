@@ -72,6 +72,7 @@ signals:
     void subtitleTrackChanged(); // also when another channel is opened
     void subtitleText(const QString &text); // what the text subtitles show from now on
     void playbackStarted();
+    void playbackRefused(const QString &reason); // the site does not give this channel, trying again is no use
     void playbackFailed(); // the stream could not be opened, broke off or ended
     void mpvEvents();
 
@@ -100,9 +101,13 @@ private:
     QNetworkAccessManager m_net;
     QNetworkRequest m_masterRequest; // empty address: nothing to look up
     QPointer<QNetworkReply> m_masterReply;
+    QUrl m_page;             // the address of its stream is still to be asked for
+    bool m_pickQuality = false;
     QSet<QUrl> m_noChoice; // channels already known to have no list of qualities
 
     void load();
+    void loadPage();
+    void lookUpQuality();
     void cancelLookup();
     bool m_paused = false;
     bool m_loading = false;

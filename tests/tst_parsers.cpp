@@ -2,6 +2,8 @@
 #include "core/AdultFilter.h"
 #include "core/HlsMaster.h"
 #include "core/M3uParser.h"
+#include "core/RutubeTv.h"
+#include "core/StreamPage.h"
 #include "core/SentenceBuilder.h"
 #include "core/TextDecoding.h"
 #include "core/XmltvParser.h"
@@ -16,6 +18,62 @@ class TestParsers : public QObject
 {
     Q_OBJECT
 private slots:
+    void vkLive()
+    {
+        QCOMPARE(vkLiveChannel(QUrl("https://live.vkvideo.ru/some_channel-1/")), "some_channel-1");
+        QCOMPARE(vkLiveChannel(QUrl("https://live.vkvideo.ru/app/embed/jove?x=1")), "jove");
+        for (const char *other : {"https://live.vkvideo.ru/", "https://live.vkvideo.ru/jove/record/12", "https://vkvideo.ru/jove",
+                                  "https://live.vkvideo.ru.example.com/jove", "ftp://live.vkvideo.ru/jove"})
+            QVERIFY(vkLiveChannel(QUrl(QLatin1String(other))).isEmpty());
+        const QUrl page("https://live.vkvideo.ru/jove");
+        QCOMPARE(pageStreamRequest(page), QUrl("https://api.live.vkvideo.ru/v1/blog/jove/public_video_stream"));
+        QCOMPARE(pageStreamRequest(QUrl("https://rutube.ru/live/video/" + QString(32, u'a') + "/")).host(), "rutube.ru");
+        QVERIFY(pageStreamRequest(QUrl("https://example.com/a.m3u8")).isEmpty());
+
+        const QByteArray video = "\"data\":[{\"sharedPlayerUrls\":[{\"type\":\"live_dash\",\"url\":\"https://v/d\"},{\"type\":\"live_hls\",\"url\":\"\"},"
+                                 "{\"type\":\"live_hls\",\"url\":\"https://v/1.m3u8/sig/2\"}]}]}";
+        QCOMPARE(parsePageStream(page, "{\"isOnline\":true," + video).url, QUrl("https://v/1.m3u8/sig/2"));
+        QVERIFY(parsePageStream(page, "{\"isOnline\":false," + video).url.isEmpty());
+        QCOMPARE(parsePageStream(page, "{\"isOnline\":false}").refusal, "Канал сейчас не в эфире");
+        QVERIFY(parsePageStream(page, "{\"isOnline\":true,\"hasAccess\":false," + video).url.isEmpty());
+        QVERIFY(!parsePageStream(page, "{\"error\":\"blog_not_found\"}").refusal.isEmpty());
+        // Not an answer about the channel: worth another try, so no refusal.
+        QVERIFY(parsePageStream(page, "{\"error\":\"internal\"}").refusal.isEmpty());
+        QVERIFY(parsePageStream(page, "").refusal.isEmpty());
+    }
+    void rutubeChannels()
+    {
+        const QByteArray id(32, 'a'), film(32, 'b'), known(32, 'c');
+        const auto item = [](const QByteArray &id, const char *title, bool official) {
+            return "{\"id\":\"" + id + "\",\"title\":\"" + title + "\",\"is_livestream\":true,\"is_paid\":false,\"author\":{\"name\":\"A\",\"is_official\":"
+                + (official ? "true" : "false") + ",\"avatar_url\":\"https://x/a.jpg\"},\"broadcast_category\":[{\"id\":1,\"name\":\"Все\"},{\"id\":4,\"name\":\"Федеральные\"}]}";
+        };
+        const QByteArray names = "{\"has_next\":true,\"results\":[" + item(id, "Прямой эфир телеканала «Известия»", true) + ","
+            + item(film, "ФИЛЬМЫ 24/7", false) + "," + item(known, "\\\"Вся, Уфа\\\". Прямой эфир", false) + "," + item(id, "again", true) + "]}";
+        const QByteArray programmes = "{\"has_next\":false,\"results\":[{\"id\":\"" + known
+            + "\",\"schedule\":[{\"title\":\"Новости <1>\",\"start\":\"2026-12-22T13:45:00+03:00\",\"stop\":\"2026-12-22T15:30:00+03:00\",\"description\":\"\"}]}]}";
+        QVERIFY(rutubeHasMore(names));
+        QVERIFY(!rutubeHasMore(programmes));
+        const RutubeTv tv = makeRutubeTv({names}, {programmes});
+        const Playlist list = parseM3u(tv.playlist, QUrl());
+        QCOMPARE(list.channels.size(), 2);
+        QCOMPARE(list.channels[0].name, "Известия");
+        QCOMPARE(list.channels[0].groups, QStringList{"Федеральные"});
+        QCOMPARE(list.channels[0].logo, "https://x/a.jpg");
+        QCOMPARE(rutubeVideoId(QUrl(list.channels[0].url)), QString::fromLatin1(id));
+        QCOMPARE(list.channels[1].name, "Вся, Уфа");
+        QVERIFY(tv.guide.contains("start=\"20261222104500 +0000\""));
+        QVERIFY(tv.guide.contains("Новости &lt;1&gt;"));
+        QVERIFY(makeRutubeTv({"<html>"}, {}).playlist.isEmpty());
+
+        QVERIFY(rutubeVideoId(QUrl("https://notrutube.ru/video/" + id + "/")).isEmpty());
+        QVERIFY(rutubeVideoId(QUrl("https://rutube.ru/video/abc/")).isEmpty());
+        QCOMPARE(parseRutubeStream("{\"live_streams\":{\"hls\":[{\"url\":\"https://bl/i.m3u8?s=1\"}]}}").url, QUrl("https://bl/i.m3u8?s=1"));
+        QCOMPARE(parseRutubeStream("{\"detail\":{\"languages\":[{\"title\":\"Нельзя\"}]}}").refusal, "Нельзя");
+        QVERIFY(!parseRutubeStream("{}").refusal.isEmpty());
+        QVERIFY(parseRutubeStream("{\"detail\":{\"type\":\"blocking_rule\",\"languages\":[]}}").refusal.contains("VPN"));
+        QVERIFY(parseRutubeStream("<html>").refusal.isEmpty());
+    }
     void rollingCaptions()
     {
         SentenceBuilder b;

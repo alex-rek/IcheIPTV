@@ -108,7 +108,7 @@ FocusScope {
         }
         // The group under the cursor is open at once.
         Keys.onPressed: event => {
-            waiting = false
+            waiting = waiting && Theme.isOk(event) // an early OK still means the channels
             if (event.key === Qt.Key_Down || event.key === Qt.Key_Up && currentIndex > 0) {
                 const next = currentIndex + (event.key === Qt.Key_Down ? 1 : -1)
                 if (next < count)

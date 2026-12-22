@@ -28,6 +28,12 @@
   "name": "Россия",
   "lists": [
    {
+    "name": "Телеканалы RUTUBE",
+    "url": "rutube:tv",
+    "channels": 180,
+    "note": "официальные эфиры с программой, часть доступна только в России"
+   },
+   {
     "name": "Русские каналы",
     "url": "https://frozenb079.github.io/iptv-ru/ru-best.m3u",
     "channels": 336,

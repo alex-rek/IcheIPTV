@@ -35,7 +35,9 @@ add_library(icheiptv_core STATIC
     src/core/AdultFilter.h src/core/AdultFilter.cpp
     src/core/HlsMaster.h src/core/HlsMaster.cpp
     src/core/M3uParser.h src/core/M3uParser.cpp
+    src/core/RutubeTv.h src/core/RutubeTv.cpp
     src/core/SentenceBuilder.h src/core/SentenceBuilder.cpp
+    src/core/StreamPage.h src/core/StreamPage.cpp
     src/core/XmltvParser.h src/core/XmltvParser.cpp)
 target_include_directories(icheiptv_core PUBLIC src)
 target_link_libraries(icheiptv_core PUBLIC Qt6::Core ${ZLIB_TARGET})

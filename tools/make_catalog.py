@@ -23,6 +23,8 @@ def fetch(url):
 
 def entry(name, url, note="", epg=""):
     """A catalogue entry, or None when the list is gone or empty."""
+    if url == "rutube:tv":  # made by the program itself, see src/core/RutubeTv.h
+        return {"name": name, "url": url, "channels": 180, "note": note}
     try:
         text = (ROOT / "catalog" / url[8:]).read_text("utf-8") if url.startswith("builtin:") else fetch(url)
     except Exception:
@@ -38,8 +40,10 @@ def entry(name, url, note="", epg=""):
     return item
 
 
+RUTUBE_NOTE = "официальные эфиры с программой, часть доступна только в России"
 SPECIAL = {
     "RU": [
+        ("Телеканалы RUTUBE", "rutube:tv", RUTUBE_NOTE, ""),
         ("Русские каналы", "https://frozenb079.github.io/iptv-ru/ru-best.m3u", "по одной ссылке на канал, группы на русском", IPTVX),
         ("Россия с телепрограммой", "https://raw.githubusercontent.com/davidarny/ru-iptv-epg/data/playlist.m3u", "каналы iptv-org с подобранной программой", ""),
         ("Россия: большой список", "https://ngrch.github.io/iptv/ru.m3u", "часть каналов доступна только в России", ""),

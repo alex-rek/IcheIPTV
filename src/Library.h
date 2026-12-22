@@ -129,6 +129,7 @@ private:
     void loadPlaylist(bool force);
     void parsePlaylist(const QString &path, const QUrl &base, bool fresh, bool refreshFollows);
     void downloadPlaylist();
+    void downloadRutube();
     void loadEpg(bool force);
     void fetchEpg(QStringList urls, QStringList files, bool force);
     void parseEpg(const QStringList &files);

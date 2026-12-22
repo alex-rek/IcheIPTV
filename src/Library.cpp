@@ -2,8 +2,11 @@
 #include "Library.h"
 #include "Settings.h"
 #include "core/M3uParser.h"
+#include "core/RutubeTv.h"
+#include "core/StreamPage.h"
 #include "core/XmltvParser.h"
 
+#include <QMap>
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
@@ -61,7 +64,7 @@ QString cleanLocation(const QString &text)
     QString s = text.trimmed();
     if (s.size() > 1 && s.startsWith(u'"') && s.endsWith(u'"')) // "Copy as path" in Explorer
         s = s.mid(1, s.size() - 2);
-    if (s.isEmpty() || isWeb(s) || QFile::exists(builtinPath(s)))
+    if (s.isEmpty() || isWeb(s) || s == rutubeLocation() || QFile::exists(builtinPath(s)))
         return s;
     if (s.startsWith(QLatin1String("file:")))
         s = QUrl(s).toLocalFile();
@@ -81,6 +84,11 @@ QString epgCache(const QString &url)
 {
     const QByteArray hash = QCryptographicHash::hash(url.toUtf8(), QCryptographicHash::Sha1).toHex();
     return Library::cacheDir() + QStringLiteral("/epg-%1.xml").arg(QString::fromLatin1(hash));
+}
+
+QString rutubeGuide()
+{
+    return Library::cacheDir() + QStringLiteral("/rutube-guide.xml");
 }
 
 QVariantMap toMap(const Programme &p, qint64 shift)
@@ -276,6 +284,8 @@ QString Library::saveSource(const QString &id, const QString &name, const QStrin
     if (src.epgUrl.isEmpty() && !epgUrl.trimmed().isEmpty())
         return tr("Адрес телепрограммы не похож на ссылку или файл");
     src.name = name.trimmed();
+    if (src.name.isEmpty())
+        src.name = vkLiveChannel(QUrl(src.location));
     if (src.name.isEmpty())
         src.name = isWeb(src.location) ? QUrl(src.location).host() : QFileInfo(src.location).completeBaseName();
     src.userAgent = userAgent.simplified();
@@ -529,7 +539,8 @@ void Library::loadPlaylist(bool force)
 {
     const Source src = *source(m_active);
     setStatus(true, QString());
-    if (!isWeb(src.location)) {
+    const bool rutube = src.location == rutubeLocation();
+    if (!isWeb(src.location) && !rutube) {
         const QString builtin = builtinPath(src.location);
         if (builtin.isEmpty())
             parsePlaylist(src.location, QUrl::fromLocalFile(src.location), force, false);
@@ -538,11 +549,23 @@ void Library::loadPlaylist(bool force)
         return;
     }
     const QString cache = playlistCache(src.id);
+    if (!pageStreamRequest(QUrl(src.location)).isEmpty()) { // a single channel instead of a playlist
+        const QString incoming = cache + QStringLiteral(".new");
+        QSaveFile file(incoming);
+        const QByteArray list = "#EXTM3U\n#EXTINF:-1," + src.name.simplified().toUtf8() + '\n' + src.location.toUtf8() + '\n';
+        if (file.open(QIODevice::WriteOnly) && file.write(list) == list.size() && file.commit())
+            parsePlaylist(incoming, QUrl(), force, false);
+        else
+            setStatus(false, tr("Плейлист не обновлён: %1").arg(tr("не удаётся записать файл в кэш")));
+        return;
+    }
     const qint64 age = fileAge(cache);
     const bool refresh = force || age < 0 || age > playlistMaxAge;
     if (age >= 0 && !m_count)
         parsePlaylist(cache, QUrl(src.location), false, refresh);
-    if (refresh)
+    if (refresh && rutube)
+        downloadRutube();
+    else if (refresh)
         downloadPlaylist();
 }
 
@@ -562,6 +585,79 @@ void Library::downloadPlaylist()
         setStatus(false, tr("Плейлист не обновлён: %1").arg(error));
         loadEpg(false);
     });
+}
+
+// The list of channels and the list with programmes, some pages each. The site takes seconds for a page, so the
+// usual number of them is asked for at once; a page after the last one is an error and does not matter.
+void Library::downloadRutube()
+{
+    struct Job
+    {
+        QMap<int, QByteArray> pages[2];
+        QString error;
+        int running = 0;
+        int asked = 3;
+    };
+    const auto job = std::make_shared<Job>();
+    const int generation = m_generation;
+    const QString incoming = playlistCache(m_active) + QStringLiteral(".new");
+    const auto fetch = std::make_shared<std::function<void(int, int)>>();
+    const auto check = [this, job, incoming](const std::function<void(int, int)> &fetch) {
+        QList<QByteArray> pages[2];
+        bool complete = true;
+        for (int kind = 0; kind < 2; ++kind) {
+            for (int page = 1; page <= job->asked; ++page) {
+                const QByteArray data = job->pages[kind].value(page);
+                complete = complete && !data.isEmpty(); // half of a list would throw channels out
+                pages[kind].append(data);
+                if (!rutubeHasMore(data))
+                    break;
+            }
+        }
+        if (complete && job->asked < 10 && (rutubeHasMore(pages[0].last()) || rutubeHasMore(pages[1].last()))) {
+            ++job->asked;
+            job->running = 2;
+            fetch(0, job->asked);
+            fetch(1, job->asked);
+            return;
+        }
+        const auto write = [](const QString &path, const QByteArray &data) {
+            QSaveFile file(path);
+            return file.open(QIODevice::WriteOnly) && file.write(data) == data.size() && file.commit();
+        };
+        QString error;
+        const RutubeTv tv = complete ? makeRutubeTv(pages[0], pages[1]) : RutubeTv();
+        if (tv.playlist.isEmpty())
+            error = !complete && !job->error.isEmpty() ? job->error : tr("RUTUBE не прислал список каналов");
+        else if (!write(rutubeGuide(), tv.guide) || !write(incoming, tv.playlist))
+            error = tr("не удаётся записать файл в кэш");
+        if (!error.isEmpty()) {
+            setStatus(false, tr("Плейлист не обновлён: %1").arg(error));
+            loadEpg(false);
+            return;
+        }
+        parsePlaylist(incoming, QUrl(), true, false);
+    };
+    // Weak, because the function would otherwise own itself.
+    *fetch = [this, job, generation, check, self = std::weak_ptr(fetch)](int kind, int page) {
+        const QString path = cacheDir() + QStringLiteral("/rutube-%1-%2.json").arg(kind).arg(page);
+        download(rutubeListPage(page, kind == 1), path, [this, job, generation, check, kind, page, path, fetch = self.lock()](const QString &error) {
+            if (QFile file(path); error.isEmpty() && file.open(QIODevice::ReadOnly))
+                job->pages[kind].insert(page, file.readAll());
+            QFile::remove(path);
+            if (generation != m_generation)
+                return;
+            if (!error.isEmpty() && (job->error.isEmpty() || page == 1))
+                job->error = error;
+            if (--job->running == 0)
+                check(*fetch);
+        });
+    };
+    job->running = 2 * job->asked;
+    for (int page = 1, last = job->asked; page <= last; ++page) {
+        (*fetch)(0, page);
+        (*fetch)(1, page);
+    }
 }
 
 void Library::parsePlaylist(const QString &path, const QUrl &base, bool fresh, bool refreshFollows)
@@ -616,6 +712,11 @@ void Library::loadEpg(bool force)
         return;
     ++m_epgGeneration;
     m_epgLoadedAt = QDateTime::currentMSecsSinceEpoch(); // also after a failure: try again in some hours, not every minute
+    if (src->epgUrl.isEmpty() && src->location == rutubeLocation()) {
+        if (QFile::exists(rutubeGuide()))
+            parseEpg({rutubeGuide()});
+        return;
+    }
     const QStringList urls = src->epgUrl.isEmpty() ? m_playlist.epgUrls.mid(0, 3) : QStringList{src->epgUrl};
     if (urls.isEmpty()) {
         setEpgStatus(tr("В плейлисте нет ссылки на телепрограмму"));
@@ -725,7 +826,12 @@ void Library::parseEpg(const QStringList &files)
 
 void Library::tick()
 {
-    if (m_epgLoadedAt && !m_loading && QDateTime::currentMSecsSinceEpoch() - m_epgLoadedAt > epgMaxAge)
+    const Source *src = source(m_active);
+    // This guide comes with the list and covers a few hours only.
+    if (src && src->location == rutubeLocation() && !m_loading && m_epgLoadedAt
+        && QDateTime::currentMSecsSinceEpoch() - m_epgLoadedAt > playlistMaxAge)
+        loadPlaylist(true);
+    else if (m_epgLoadedAt && !m_loading && QDateTime::currentMSecsSinceEpoch() - m_epgLoadedAt > epgMaxAge)
         loadEpg(false);
     ++m_epgRevision;
     emit epgChanged();

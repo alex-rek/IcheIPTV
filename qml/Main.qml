@@ -510,6 +510,10 @@ ApplicationWindow {
                 stableTimer.restart()
             }
             onPlaybackFailed: root.streamBroke()
+            onPlaybackRefused: reason => {
+                stableTimer.stop()
+                root.playError = reason
+            }
             onSubtitleTrackChanged: root.followSubtitles()
             onSubtitleText: text => Translator.feed(text, Math.min(root.subtitleLead, bufferedSeconds * 1000))
         }
