@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IcheIPTV
+Comment=IPTV player for TV and desktop
+Comment[ru]=IPTV-плеер для телевизора и компьютера
+Exec=icheiptv
+Icon=icheiptv
+Categories=AudioVideo;Video;Player;TV;
+Terminal=false
