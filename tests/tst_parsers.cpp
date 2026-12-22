@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "core/HlsMaster.h"
 #include "core/M3uParser.h"
 #include "core/TextDecoding.h"
 #include "core/XmltvParser.h"
@@ -38,6 +39,35 @@ private slots:
         QCOMPARE(p.channels[2].userAgent, "My Box");
         QCOMPARE(p.channels[2].referrer, "http://x.test/");
         QCOMPARE(p.groups, QStringList({"News, World", QString::fromUtf8("Кино")}));
+    }
+
+    void m3uSeveralGroups() // the iptv-org style
+    {
+        const Playlist p = parseM3u(
+            "#EXTM3U\n"
+            "#EXTINF:-1 tvg-id=\"A.ru@HD\" group-title=\"News;Religious; News;\" http-user-agent=\"Box/2\" http-referrer=\"http://r.test/\",A (720p)\nhttp://s.test/a.m3u8\n"
+            "#EXTINF:-1 group-title=\"Religious\",B\nhttp://s.test/b.m3u8\n",
+            QUrl("http://h.test/"));
+        QCOMPARE(p.channels.size(), 2);
+        QCOMPARE(p.channels[0].groups, QStringList({"News", "Religious"}));
+        QCOMPARE(p.channels[0].userAgent, "Box/2");
+        QCOMPARE(p.channels[0].referrer, "http://r.test/");
+        QCOMPARE(p.groups, QStringList({"News", "Religious"}));
+    }
+
+    void hlsMaster()
+    {
+        const QUrl base("https://h.test/live/master.m3u8?t=1");
+        const QByteArray two = "#EXTM3U\r\n#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=9000,BANDWIDTH=300,CODECS=\"a,b\"\r\nlow.m3u8\r\n"
+                               "#EXT-X-STREAM-INF:BANDWIDTH=800\r\n\r\n/hi/hi.m3u8?k=2\r\n";
+        QCOMPARE(bestHlsVariant(two, base), QUrl("https://h.test/hi/hi.m3u8?k=2"));
+        QVERIFY(bestHlsVariant(two + "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",URI=\"a.m3u8\"\n", base).isEmpty());
+        QVERIFY(!bestHlsVariant(two + "#EXT-X-MEDIA:TYPE=CLOSED-CAPTIONS,GROUP-ID=\"c\"\n", base).isEmpty());
+        QCOMPARE(bestHlsVariant("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\none.m3u8\n", base), QUrl("https://h.test/live/one.m3u8"));
+        QVERIFY(bestHlsVariant("#EXTM3U\n#EXTINF:6,\n1.ts\n#EXTINF:6,\n2.ts\n", base).isEmpty());
+        QVERIFY(bestHlsVariant("<html>BANDWIDTH=1</html>", base).isEmpty());
+        QCOMPARE(bestHlsVariant("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=9\nfile:///etc/x\n#EXT-X-STREAM-INF:BANDWIDTH=1\nb.m3u8\n", base),
+                 QUrl("https://h.test/live/b.m3u8"));
     }
 
     void m3uUnsafeAddresses()

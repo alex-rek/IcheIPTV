@@ -21,6 +21,15 @@ ApplicationWindow {
     property int retries: 0
     property string typedNumber: ""
 
+    // A live channel arrives no faster than it is shown, so a reserve can only be made by starting later.
+    readonly property var bufferModes: [
+        { id: "small", title: qsTr("малый"), wait: 1, prefill: false, megabytes: 48 },
+        { id: "normal", title: qsTr("обычный"), wait: 3, prefill: false, megabytes: 96 },
+        { id: "large", title: qsTr("большой"), wait: 8, prefill: true, megabytes: 160 },
+        { id: "huge", title: qsTr("максимальный"), wait: 20, prefill: true, megabytes: 320 }
+    ]
+    property int bufferMode: 1
+
     readonly property int headerHeight: 74
     readonly property int margin: 24
     readonly property int previewWidth: Math.round(Math.max(340, width * 0.33))
@@ -30,6 +39,7 @@ ApplicationWindow {
         if (startFullscreen || library.setting("fullscreen", "false") === "true")
             visibility = Window.FullScreen
         player.volume = Number(library.setting("volume", 100))
+        applyBuffer(Math.max(0, bufferModes.findIndex(m => m.id === library.setting("buffer", "normal"))))
         openView(library.sources.length ? "channels" : "sources")
     }
     onClosing: {
@@ -57,7 +67,32 @@ ApplicationWindow {
     function startStream() {
         playError = ""
         retryTimer.stop()
-        player.play(playing.url, playing.userAgent, playing.referrer)
+        // If the best quality alone does not play, every second attempt leaves the choice to the player.
+        player.play(playing.url, playing.userAgent, playing.referrer, retries % 2 === 0)
+    }
+    function streamBroke() {
+        stableTimer.stop()
+        if (playing.index === undefined)
+            return
+        if (retries < 4) {
+            ++retries
+            playError = qsTr("Нет сигнала, переподключаюсь…")
+            retryTimer.restart()
+        } else {
+            player.stop()
+            playError = qsTr("Канал не открывается")
+        }
+    }
+    function applyBuffer(index) {
+        bufferMode = index
+        const mode = bufferModes[index]
+        player.setBuffer(mode.wait, mode.prefill, mode.megabytes)
+    }
+    function nextBuffer() {
+        applyBuffer((bufferMode + 1) % bufferModes.length)
+        library.setSetting("buffer", bufferModes[bufferMode].id)
+        retries = 0
+        bufferRestart.restart()
     }
     // A press on the channel that is already on opens the full player.
     function choose(index) {
@@ -134,6 +169,16 @@ ApplicationWindow {
         id: retryTimer
         interval: 2000
         onTriggered: root.startStream()
+    }
+    Timer { // the stream restarts once, after the last press of the button
+        id: bufferRestart
+        interval: 1200
+        onTriggered: if (root.playing.index !== undefined) root.startStream()
+    }
+    Timer { // no data for too long although the connection is not reported as broken
+        interval: (25 + root.bufferModes[root.bufferMode].wait) * 1000
+        running: player.buffering && !player.paused && !root.playError
+        onTriggered: root.streamBroke()
     }
     Timer { // the stream has been running for a while, so the next break counts from zero
         id: stableTimer
@@ -310,23 +355,23 @@ ApplicationWindow {
                 root.playError = ""
                 stableTimer.restart()
             }
-            onPlaybackFailed: {
-                stableTimer.stop()
-                if (root.playing.index === undefined)
-                    return
-                if (root.retries < 4) {
-                    ++root.retries
-                    root.playError = qsTr("Нет сигнала, переподключаюсь…")
-                    retryTimer.restart()
-                } else {
-                    root.playError = qsTr("Канал не открывается")
-                }
-            }
+            onPlaybackFailed: root.streamBroke()
         }
         BusyIndicator {
+            id: busy
             anchors.centerIn: parent
             running: player.buffering && !root.playError
             palette.dark: Theme.text
+        }
+        Text {
+            anchors.top: busy.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: busy.running && player.bufferPercent > 0 && player.bufferPercent < 100
+            text: qsTr("Буферизация %1%").arg(player.bufferPercent)
+            color: Theme.text
+            style: Text.Outline
+            styleColor: "black"
+            font.pixelSize: root.playerOpen ? Theme.large : Theme.small
         }
         Text {
             anchors.centerIn: parent

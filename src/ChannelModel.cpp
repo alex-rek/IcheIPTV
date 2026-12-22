@@ -78,7 +78,7 @@ void ChannelModel::rebuild()
     } else {
         const bool favorites = m_group == QLatin1String("*fav");
         for (int i = 0; i < all.size(); ++i)
-            if (favorites ? m_library->isFavorite(i) : m_group.isEmpty() || all[i].group == m_group)
+            if (favorites ? m_library->isFavorite(i) : m_group.isEmpty() || all[i].groups.contains(m_group))
                 m_rows.append(i);
     }
     endResetModel();

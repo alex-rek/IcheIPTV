@@ -13,7 +13,8 @@ struct Channel
     QString name;
     QString url;
     QString logo;
-    QString group;
+    QString group;        // as written in the playlist
+    QStringList groups;   // the same split at ";": a channel may belong to several
     QString tvgId;
     QString tvgName;
     QString userAgent;

@@ -32,6 +32,7 @@ endif()
 add_library(icheiptv_core STATIC
     src/core/Channel.h
     src/core/TextDecoding.h src/core/TextDecoding.cpp
+    src/core/HlsMaster.h src/core/HlsMaster.cpp
     src/core/M3uParser.h src/core/M3uParser.cpp
     src/core/XmltvParser.h src/core/XmltvParser.cpp)
 target_include_directories(icheiptv_core PUBLIC src)

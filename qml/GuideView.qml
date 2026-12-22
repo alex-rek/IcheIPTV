@@ -132,6 +132,7 @@ FocusScope {
     }
 
     ListView {
+        highlightMoveDuration: 0 // the default speed cannot keep up with thousands of rows
         id: grid
         x: root.app.margin
         anchors.top: ruler.bottom

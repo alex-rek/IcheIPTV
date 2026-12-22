@@ -34,6 +34,7 @@ FocusScope {
     readonly property int selected: channelList.currentItem ? channelList.currentItem.channelIndex : -1
 
     ListView {
+        highlightMoveDuration: 0 // the default speed cannot keep up with thousands of rows
         id: groupList
         x: root.app.margin
         width: 220
@@ -114,6 +115,7 @@ FocusScope {
     }
 
     ListView {
+        highlightMoveDuration: 0 // the default speed cannot keep up with thousands of rows
         id: channelList
         anchors.left: groupList.right
         anchors.leftMargin: 12
@@ -346,6 +348,7 @@ FocusScope {
             font.bold: true
         }
         ListView {
+            highlightMoveDuration: 0 // the default speed cannot keep up with thousands of rows
             anchors.top: channelTitle.bottom
             anchors.topMargin: 10
             anchors.bottom: status.top

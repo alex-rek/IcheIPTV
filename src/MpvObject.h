@@ -3,7 +3,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QPointer>
 #include <QQuickFramebufferObject>
+#include <QSet>
 #include <QSize>
 #include <QTimer>
 #include <QVariant>
@@ -25,6 +30,8 @@ class MpvObject : public QQuickFramebufferObject
     Q_PROPERTY(bool muted READ muted NOTIFY mutedChanged)
     Q_PROPERTY(double volume READ volume WRITE setVolume NOTIFY volumeChanged)
     Q_PROPERTY(bool buffering READ buffering NOTIFY bufferingChanged)
+    Q_PROPERTY(int bufferPercent READ bufferPercent NOTIFY bufferFillChanged)      // towards resuming playback
+    Q_PROPERTY(int bufferedSeconds READ bufferedSeconds NOTIFY bufferFillChanged) // received but not shown yet
     Q_PROPERTY(QSize videoSize READ videoSize NOTIFY videoSizeChanged)
     Q_PROPERTY(QVariantList tracks READ tracks NOTIFY tracksChanged) // mpv's track-list
 
@@ -38,10 +45,17 @@ public:
     bool muted() const { return m_muted; }
     double volume() const { return m_volume; }
     bool buffering() const { return m_loading || m_stalled; }
+    int bufferPercent() const { return m_bufferPercent; }
+    int bufferedSeconds() const { return m_bufferedSeconds; }
     QSize videoSize() const { return m_videoSize; }
     QVariantList tracks() const { return m_tracks; }
 
-    Q_INVOKABLE void play(const QString &url, const QString &userAgent, const QString &referrer);
+    // pickQuality: read the list of qualities of an HLS channel first and open the best one. The player itself
+    // would download pieces of every quality in turn before it starts.
+    Q_INVOKABLE void play(const QString &url, const QString &userAgent, const QString &referrer, bool pickQuality);
+    // Applies to the next play(). waitSeconds: how much to collect before playback resumes after a stall and,
+    // with prefill, before it starts at all.
+    Q_INVOKABLE void setBuffer(int waitSeconds, bool prefill, int megabytes);
     Q_INVOKABLE void stop();
     Q_INVOKABLE void togglePause();
     Q_INVOKABLE void toggleMute();
@@ -53,6 +67,7 @@ signals:
     void mutedChanged();
     void volumeChanged();
     void bufferingChanged();
+    void bufferFillChanged();
     void videoSizeChanged();
     void tracksChanged();
     void playbackStarted();
@@ -80,10 +95,19 @@ private:
     bool m_renderReady = false;
     QStringList m_pendingLoad;
     QTimer m_loadTimer;
+    QNetworkAccessManager m_net;
+    QNetworkRequest m_masterRequest; // empty address: nothing to look up
+    QPointer<QNetworkReply> m_masterReply;
+    QSet<QUrl> m_noChoice; // channels already known to have no list of qualities
+
+    void load();
+    void cancelLookup();
     bool m_paused = false;
     bool m_muted = false;
     bool m_loading = false;
     bool m_stalled = false;
+    int m_bufferPercent = 0;
+    int m_bufferedSeconds = 0;
     double m_volume = 100.0;
     QSize m_videoSize;
     QVariantList m_tracks;

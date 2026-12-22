@@ -159,6 +159,7 @@ FocusScope {
                         width: parent.width
                         text: (root.channel.number || "") + "  " + (root.channel.name || "")
                               + (root.player.videoSize.height > 0 ? "   ·   " + root.player.videoSize.height + "p" : "")
+                              + (root.player.bufferedSeconds > 0 ? "   ·   " + qsTr("в буфере %1 с").arg(root.player.bufferedSeconds) : "")
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: Theme.dim
@@ -261,6 +262,10 @@ FocusScope {
                     onClicked: { root.show(); root.nextTrack(root.subTracks, "sid", true) }
                 }
                 Btn { text: qsTr("Кадр: %1").arg(root.aspects[root.aspect].title); onClicked: { root.show(); root.nextAspect() } }
+                Btn {
+                    text: qsTr("Буфер: %1").arg(root.app.bufferModes[root.app.bufferMode].title)
+                    onClicked: { root.show(); root.app.nextBuffer() }
+                }
                 Btn { text: root.player.muted ? qsTr("Включить звук") : qsTr("Без звука"); onClicked: { root.show(); root.player.toggleMute() } }
                 Btn {
                     text: root.app.visibility === Window.FullScreen ? qsTr("В окне") : qsTr("Во весь экран")

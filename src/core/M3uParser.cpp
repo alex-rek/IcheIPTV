@@ -130,7 +130,11 @@ Playlist parseM3u(const QByteArray &data, const QUrl &baseUrl)
             pending.tvgName = attrs.value(QStringLiteral("tvg-name"));
             pending.group = attrs.value(QStringLiteral("group-title"));
             pending.tvgShiftHours = attrs.value(QStringLiteral("tvg-shift")).toDouble();
-            applyHeader(pending, QStringLiteral("user-agent"), attrs.value(QStringLiteral("user-agent")));
+            for (const char *header : {"user-agent", "http-user-agent", "http-referrer"}) {
+                const QString value = attrs.value(QLatin1String(header));
+                if (!value.isEmpty())
+                    applyHeader(pending, QLatin1String(header), value);
+            }
             if (isWebUrl(QUrl(attrs.value(QStringLiteral("tvg-logo")))))
                 pending.logo = attrs.value(QStringLiteral("tvg-logo"));
             if (pending.name.isEmpty())
@@ -165,9 +169,15 @@ Playlist parseM3u(const QByteArray &data, const QUrl &baseUrl)
                         pending.name = address.section(u'/', -1).section(u'?', 0, 0);
                     if (pending.group.isEmpty())
                         pending.group = extGroup;
-                    if (!pending.group.isEmpty() && !seenGroups.contains(pending.group)) {
-                        seenGroups.insert(pending.group);
-                        result.groups.append(pending.group);
+                    for (const QString &part : pending.group.split(u';', Qt::SkipEmptyParts)) {
+                        const QString group = part.trimmed();
+                        if (group.isEmpty() || pending.groups.contains(group))
+                            continue;
+                        pending.groups.append(group);
+                        if (!seenGroups.contains(group)) {
+                            seenGroups.insert(group);
+                            result.groups.append(group);
+                        }
                     }
                     result.channels.append(pending);
                 }

@@ -4,6 +4,8 @@
 // The rendering part comes from SingeeIcheTV.
 #include "MpvObject.h"
 
+#include "core/HlsMaster.h"
+
 #include <QMetaObject>
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
@@ -147,8 +149,7 @@ MpvObject::MpvObject(QQuickItem *parent) : QQuickFramebufferObject(parent)
     set("hwdec", "auto-safe");
     set("deinterlace", "auto"); // broadcast channels are often interlaced
     set("cache", "yes");
-    set("demuxer-max-bytes", "96MiB");
-    set("demuxer-max-back-bytes", "32MiB");
+    set("demuxer-max-back-bytes", "16MiB"); // live channels are hardly ever rewound; see setBuffer() for the rest
     set("network-timeout", "15");
     set("stream-lavf-o", "reconnect=1,reconnect_streamed=1,reconnect_delay_max=5");
     // Debug aids: ICHEIPTV_MPV_LOG=/path/to/file, ICHEIPTV_MPV_OPTS="key=value,key=value".
@@ -171,6 +172,8 @@ MpvObject::MpvObject(QQuickItem *parent) : QQuickFramebufferObject(parent)
     mpv_observe_property(m_mpv, 0, "pause", MPV_FORMAT_FLAG);
     mpv_observe_property(m_mpv, 0, "mute", MPV_FORMAT_FLAG);
     mpv_observe_property(m_mpv, 0, "paused-for-cache", MPV_FORMAT_FLAG);
+    mpv_observe_property(m_mpv, 0, "cache-buffering-state", MPV_FORMAT_INT64);
+    mpv_observe_property(m_mpv, 0, "demuxer-cache-duration", MPV_FORMAT_DOUBLE);
     mpv_observe_property(m_mpv, 0, "volume", MPV_FORMAT_DOUBLE);
     mpv_observe_property(m_mpv, 0, "width", MPV_FORMAT_INT64);
     mpv_observe_property(m_mpv, 0, "height", MPV_FORMAT_INT64);
@@ -182,11 +185,13 @@ MpvObject::MpvObject(QQuickItem *parent) : QQuickFramebufferObject(parent)
     mpv_set_wakeup_callback(m_mpv, MpvObject::onMpvWakeup, this);
 
     m_loadTimer.setSingleShot(true);
-    connect(&m_loadTimer, &QTimer::timeout, this, [this]() { command(std::exchange(m_pendingLoad, {})); });
+    connect(&m_loadTimer, &QTimer::timeout, this, &MpvObject::load);
+    m_net.setTransferTimeout(5000);
 }
 
 MpvObject::~MpvObject()
 {
+    cancelLookup();
     if (m_renderContext)
         mpv_render_context_free(m_renderContext);
     mpv_terminate_destroy(m_mpv);
@@ -259,6 +264,14 @@ void MpvObject::handleProperty(const mpv_event_property *prop)
     } else if (prop->format == MPV_FORMAT_DOUBLE && name == "volume") {
         m_volume = *static_cast<double *>(prop->data);
         emit volumeChanged();
+    } else if (name == "cache-buffering-state" || name == "demuxer-cache-duration") {
+        int &field = name == "cache-buffering-state" ? m_bufferPercent : m_bufferedSeconds;
+        const int value = prop->format == MPV_FORMAT_INT64 ? static_cast<int>(*static_cast<int64_t *>(prop->data))
+            : prop->format == MPV_FORMAT_DOUBLE ? static_cast<int>(*static_cast<double *>(prop->data)) : 0;
+        if (field != value) {
+            field = value;
+            emit bufferFillChanged();
+        }
     } else if (name == "width" || name == "height") {
         const int value = prop->format == MPV_FORMAT_INT64 ? static_cast<int>(*static_cast<int64_t *>(prop->data)) : 0;
         (name == "width" ? m_videoSize.rwidth() : m_videoSize.rheight()) = value;
@@ -309,8 +322,9 @@ void MpvObject::command(const QStringList &args)
     mpv_command_async(m_mpv, 0, argv.data());
 }
 
-void MpvObject::play(const QString &url, const QString &userAgent, const QString &referrer)
+void MpvObject::play(const QString &url, const QString &userAgent, const QString &referrer, bool pickQuality)
 {
+    cancelLookup();
     // "%length%value" needs no escaping, whatever the value contains.
     const auto opt = [](const char *key, const QString &value) {
         return QStringLiteral("%1=%%2%%3").arg(QLatin1String(key), QString::number(value.toUtf8().size()), value);
@@ -322,6 +336,14 @@ void MpvObject::play(const QString &url, const QString &userAgent, const QString
     if (!referrer.isEmpty())
         options << opt("referrer", referrer);
     m_pendingLoad = {QStringLiteral("loadfile"), url, QStringLiteral("replace"), QStringLiteral("-1"), options.join(u',')};
+    const QUrl address(url);
+    if (pickQuality && !m_noChoice.contains(address) && address.scheme().startsWith(QLatin1String("http"))
+        && address.path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive)) {
+        m_masterRequest.setUrl(address);
+        m_masterRequest.setHeader(QNetworkRequest::UserAgentHeader,
+                                  userAgent.isEmpty() ? QStringLiteral("IcheIPTV/" ICHEIPTV_VERSION) : userAgent);
+        m_masterRequest.setRawHeader("Referer", referrer.toUtf8());
+    }
     setLoading(true);
 
     // mpv's video output fails for good when a file is loaded before the render context exists, so wait for it.
@@ -333,6 +355,44 @@ void MpvObject::play(const QString &url, const QString &userAgent, const QString
 #else
     m_loadTimer.start(300); // Mesa's software renderer needs the old output to settle, or the picture is broken
 #endif
+}
+
+void MpvObject::cancelLookup()
+{
+    m_masterRequest = QNetworkRequest();
+    if (m_masterReply) {
+        m_masterReply->disconnect(this);
+        m_masterReply->abort();
+        m_masterReply->deleteLater();
+        m_masterReply = nullptr;
+    }
+}
+
+void MpvObject::load()
+{
+    if (m_masterRequest.url().isEmpty()) {
+        command(std::exchange(m_pendingLoad, {}));
+        return;
+    }
+    QNetworkReply *reply = m_net.get(std::exchange(m_masterRequest, QNetworkRequest()));
+    m_masterReply = reply;
+    connect(reply, &QNetworkReply::readyRead, this, [reply]() {
+        if (reply->bytesAvailable() > 512 * 1024) // not a playlist but the stream itself
+            reply->abort();
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() {
+        m_masterReply = nullptr;
+        reply->deleteLater();
+        // After any failure the player gets the original address and reports the error itself.
+        if (reply->error() == QNetworkReply::NoError) {
+            const QUrl best = bestHlsVariant(reply->readAll(), reply->url());
+            if (best.isEmpty())
+                m_noChoice.insert(QUrl(m_pendingLoad[1]));
+            else
+                m_pendingLoad[1] = best.toString(QUrl::FullyEncoded);
+        }
+        command(std::exchange(m_pendingLoad, {}));
+    });
 }
 
 void MpvObject::onRenderContextReady()
@@ -348,9 +408,17 @@ void MpvObject::onBlackOutput()
     command({QStringLiteral("vf"), QStringLiteral("set"), QStringLiteral("format=rgba")});
 }
 
+void MpvObject::setBuffer(int waitSeconds, bool prefill, int megabytes)
+{
+    setOption(QStringLiteral("cache-pause-wait"), QString::number(waitSeconds));
+    setOption(QStringLiteral("cache-pause-initial"), prefill ? QStringLiteral("yes") : QStringLiteral("no"));
+    setOption(QStringLiteral("demuxer-max-bytes"), QStringLiteral("%1MiB").arg(megabytes));
+}
+
 void MpvObject::stop()
 {
     m_loadTimer.stop();
+    cancelLookup();
     m_pendingLoad.clear();
     setLoading(false);
     command({QStringLiteral("stop")});

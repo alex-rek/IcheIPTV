@@ -473,6 +473,9 @@ void Library::parseEpg(const QStringList &files)
         result.ids.reserve(channels.size());
         for (const Channel &ch : channels) {
             QString id = ch.tvgId.toLower();
+            // iptv-org adds the feed to the id ("Channel.ru@HD"); guides often list the channel only.
+            if (!result.data.programmes.contains(id) && id.contains(u'@'))
+                id = id.section(u'@', 0, 0);
             if (id.isEmpty() || !result.data.programmes.contains(id)) {
                 id = result.data.idByName.value(normaliseChannelName(ch.name));
                 if (id.isEmpty() && !ch.tvgName.isEmpty())
@@ -512,7 +515,8 @@ QVariantList Library::groups() const
 {
     QHash<QString, int> counts;
     for (const Channel &ch : m_playlist.channels)
-        ++counts[ch.group];
+        for (const QString &group : ch.groups)
+            ++counts[group];
     QVariantList list{QVariantMap{{"id", ""}, {"name", tr("Все каналы")}, {"count", channelCount()}},
                       QVariantMap{{"id", "*fav"}, {"name", tr("Избранное")}, {"count", -1}},
                       QVariantMap{{"id", "*recent"}, {"name", tr("Недавние")}, {"count", -1}}};
