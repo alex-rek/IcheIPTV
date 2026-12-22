@@ -5,6 +5,8 @@ plugins {
 val signing = listOf("KEYSTORE_PATH", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
     .map { System.getenv(it)?.takeIf(String::isNotBlank) }
 
+val appVersion = providers.gradleProperty("appVersion").getOrElse("0.2.0") // -PappVersion: an older one, to try out the update
+
 android {
     namespace = "app.icheiptv"
     compileSdk = 37
@@ -12,8 +14,8 @@ android {
         applicationId = "app.icheiptv"
         minSdk = 23
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionName = appVersion
+        versionCode = appVersion.split('.').fold(0) { code, part -> code * 100 + part.toInt() } // 0.2.0 -> 200
     }
     buildFeatures { buildConfig = true }
     compileOptions {

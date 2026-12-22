@@ -37,13 +37,15 @@ private const val SIDE_WIDTH = 390
 private enum class Screen(val title: String) { CHANNELS("Каналы"), GUIDE("Программа"), SOURCES("Плейлисты"), SETTINGS("Настройки"), CATALOG("") }
 
 private class CatalogList(val name: String, val url: String, val epg: String, val note: String, val channels: Int)
-private class Country(val name: String, val lists: List<CatalogList>)
+private class Country(val name: String, val adult: Boolean, val lists: List<CatalogList>)
+private class Setting(val title: String, val value: String, val note: String = "", val action: () -> Unit)
 
 @OptIn(UnstableApi::class)
 class MainActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var library: Library
     private lateinit var player: Player
+    private lateinit var updater: Updater
 
     // The picture is one for the preview and the full player: only its place changes.
     private lateinit var root: FrameLayout
@@ -59,6 +61,7 @@ class MainActivity : Activity() {
     private val tabs = HashMap<Screen, TextView>()
     private lateinit var searchButton: TextView
     private lateinit var clock: TextView
+    private lateinit var playerClock: TextView
     private val pages = HashMap<Screen, View>()
     private lateinit var groupList: RowList
     private lateinit var channelList: RowList
@@ -109,6 +112,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        Net.init(applicationContext)
         Logos.init(applicationContext)
         library = Library(applicationContext)
         build()
@@ -118,6 +122,7 @@ class MainActivity : Activity() {
         player.onChange = ::showPlayer
         player.onSize = { frame.setAspectRatio(it) }
         player.onCues = { subtitleView.setCues(it.cues) }
+        updater = Updater(this) { if (screen == Screen.SETTINGS) showSettings() }
         library.onChannels = ::channelsLoaded
         library.onStatus = ::showStatus
         library.onGuide = ::showGuide
@@ -125,6 +130,23 @@ class MainActivity : Activity() {
         openScreen(if (library.sources.isEmpty()) Screen.SOURCES else Screen.CHANNELS)
         library.open()
         showPlayer()
+        if (on("autoUpdate")) checkQuietly()
+    }
+
+    private fun on(setting: String) = library.setting(setting, "true") == "true"
+    private fun toggle(setting: String) = library.setSetting(setting, (!on(setting)).toString())
+
+    /** At most once a day. */
+    private fun checkQuietly() {
+        val now = System.currentTimeMillis()
+        val last = library.setting("updateChecked", "0").toLongOrNull() ?: 0
+        if (now - last in 0 until 20 * 3_600_000L) return
+        updater.check { fresh ->
+            library.setSetting("updateChecked", if (fresh) "0" else now.toString()) // a new one is mentioned at every start
+            if (!fresh) return@check
+            tabs[Screen.SETTINGS]?.text = "Настройки •"
+            notify("Доступна версия ${updater.found?.version}: «Настройки» → «Обновление»", 7000)
+        }
     }
 
     override fun onStart() {
@@ -138,18 +160,21 @@ class MainActivity : Activity() {
         super.onStop()
         visible = false
         main.removeCallbacks(minute)
+        lockAdult()
         player.release()
     }
 
     override fun onDestroy() {
         super.onDestroy()
         main.removeCallbacksAndMessages(null)
+        updater.close()
         player.release()
     }
 
     private val minute = object : Runnable {
         override fun run() {
             clock.text = time(System.currentTimeMillis())
+            playerClock.text = clock.text
             library.tick()
             showGuide()
             main.postDelayed(this, 60_000 - System.currentTimeMillis() % 60_000)
@@ -331,64 +356,43 @@ class MainActivity : Activity() {
         // Settings
         page(Screen.SETTINGS).run {
             settingList = RowList(context, 52) { i, row ->
-                when (i) {
-                    0 -> {
-                        row.title = "При запуске включать последний канал"
-                        row.trailing = if (library.setting("resume", "true") == "true") "да" else "нет"
-                    }
-                    1 -> {
-                        row.title = "Субтитры, если они есть у канала"
-                        row.trailing = if (player.subtitles) "включены" else "выключены"
-                    }
-                    2 -> {
-                        row.title = "Буфер"
-                        row.subtitle = "Больше: реже остановки, но канал включается дольше"
-                        row.trailing = player.buffer.title
-                    }
-                    3 -> {
-                        row.title = "О программе"
-                        row.trailing = BuildConfig.VERSION_NAME
-                        row.subtitle = "Artic Fox Apps, лицензия GPL-3.0-or-later. Своих каналов у программы нет"
-                    }
-                }
+                val s = settings[i]
+                row.title = s.title
+                row.subtitle = s.note
+                row.trailing = s.value
             }
             settingList.onOpen = {
-                when (it) {
-                    0 -> library.setSetting("resume", if (library.setting("resume", "true") == "true") "false" else "true")
-                    1 -> toggleSubtitles()
-                    2 -> {
-                        player.buffer = BufferMode.entries[(player.buffer.ordinal + 1) % BufferMode.entries.size]
-                        library.setSetting("buffer", player.buffer.name)
-                    }
-                }
-                settingList.invalidate()
+                settings[it].action()
+                showSettings()
             }
             settingList.onEdge = { it == KeyEvent.KEYCODE_DPAD_UP && focusTab() }
-            settingList.show(4)
             addView(settingList, place(content, MATCH_PARENT))
         }
         // Catalogue
         page(Screen.CATALOG).run {
-            countryList = RowList(context, 36) { i, row -> row.title = countries[i].name }
+            countryList = RowList(context, 36) { i, row ->
+                row.title = countries[i].name
+                if (isLocked(countries[i])) row.trailing = "PIN"
+            }
             catalogList = RowList(context, 54) { i, row ->
                 val item = countries[countryList.current].lists[i]
                 row.title = item.name
                 row.subtitle = "Каналов: ${item.channels}" + if (item.note.isEmpty()) "" else "  ·  ${item.note}"
                 if (library.sources.any { it.location == item.url }) row.trailing = "добавлен"
             }
-            countryList.onMove = { catalogList.show(countries[it].lists.size, 0) }
-            countryList.onOpen = { catalogList.requestFocus() }
+            countryList.onMove = { showLists() }
+            countryList.onOpen = { enterCountry() }
             countryList.onEdge = { key ->
                 when (key) {
                     KeyEvent.KEYCODE_DPAD_UP -> focusTab()
-                    KeyEvent.KEYCODE_DPAD_RIGHT -> catalogList.requestFocus()
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> enterCountry()
                     else -> false
                 }
             }
             catalogList.onOpen = {
                 val item = countries[countryList.current].lists[it]
                 stopPlaying()
-                library.addFromCatalog(item.name, item.url, item.epg)
+                library.addFromCatalog(item.name, item.url, item.epg, countries[countryList.current].adult)
                 openScreen(Screen.CHANNELS)
             }
             catalogList.onEdge = { key ->
@@ -428,7 +432,7 @@ class MainActivity : Activity() {
             background = rounded(this, 0xE8000000.toInt())
             visibility = View.GONE
         }
-        root.addView(typed, place(WRAP_CONTENT, WRAP_CONTENT, 28, 24, Gravity.TOP or Gravity.END))
+        root.addView(typed, place(WRAP_CONTENT, WRAP_CONTENT, 28, 58, Gravity.TOP or Gravity.END))
         video.layoutParams = previewPlace
     }
 
@@ -500,6 +504,10 @@ class MainActivity : Activity() {
         }
         panel.addView(panelLogo, LinearLayout.LayoutParams(MATCH_PARENT, root.dp(58)))
         panel.addView(buttons, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = root.dp(8) })
+        playerClock = label(this, 22f, 0xE6FFFFFF.toInt()).apply { setShadowLayer(dp(3).toFloat(), 0f, dp(1).toFloat(), Color.BLACK) }
+        overlay.addView(playerClock, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.END)
+            .apply { setMargins(0, root.dp(18), root.dp(28), 0) })
+        showClock()
         overlay.addView(panel, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
         sideList = channelRows(true).apply {
             setBackgroundColor(Theme.OVER)
@@ -535,6 +543,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), 0, dp(8), dp(8))
         }
         menuList = RowList(this, 42) { i, row -> row.title = menuItems[i].first }
+        menuList.onEdge = { true } // nothing behind the menu is reachable
         menuList.onOpen = {
             val action = menuItems[it].second
             closeMenu()
@@ -580,12 +589,276 @@ class MainActivity : Activity() {
             Screen.SOURCES -> sourceList.show(library.sources.size + 2)
             Screen.CATALOG -> {
                 countryList.show(countries.size)
-                catalogList.show(countries.getOrNull(countryList.current)?.lists?.size ?: 0)
+                showLists()
             }
-            Screen.SETTINGS -> settingList.invalidate()
+            Screen.SETTINGS -> showSettings()
         }
         showInfo()
         enter()
+    }
+
+    private fun isLocked(country: Country) = country.adult && !library.unlocked
+
+    private fun showLists() {
+        val country = countries.getOrNull(countryList.current)
+        catalogList.show(if (country == null || isLocked(country)) 0 else country.lists.size, 0)
+    }
+
+    private fun enterCountry(): Boolean {
+        if (isLocked(countries[countryList.current])) askPin(false) {
+            showLists()
+            catalogList.requestFocus()
+        } else {
+            catalogList.requestFocus()
+        }
+        return true
+    }
+
+    private var settings: List<Setting> = emptyList()
+    private var proxyTest = ""
+
+    private fun showSettings() {
+        fun yes(setting: String) = if (on(setting)) "да" else "нет"
+        val server = Net.server
+        settings = buildList {
+            add(Setting("При запуске включать последний канал", yes("resume")) { toggle("resume") })
+            add(Setting("Часы в плеере", yes("clock"), "В правом верхнем углу, поверх видео") {
+                toggle("clock")
+                showClock()
+            })
+            add(Setting("Субтитры, если они есть у канала", if (player.subtitles) "включены" else "выключены") { toggleSubtitles() })
+            add(Setting("Буфер", player.buffer.title, "Больше: реже остановки, но канал включается дольше") {
+                player.buffer = BufferMode.entries[(player.buffer.ordinal + 1) % BufferMode.entries.size]
+                library.setSetting("buffer", player.buffer.name)
+            })
+            add(Setting("Защита 18+", if (!library.hasPin) "PIN-код не задан" else if (library.unlocked) "открыто" else "закрыто", when {
+                library.unlocked -> "Каналы 18+ видны, пока вы не выйдете из программы"
+                library.lockedCount > 0 -> "Скрыто каналов в этом плейлисте: ${library.lockedCount}"
+                else -> "Каналы и плейлисты 18+ скрыты"
+            }) { adultMenu() })
+            add(Setting("Прокси", Net.mode.title, when (Net.mode) {
+                ProxyMode.OFF -> ""
+                ProxyMode.ALL -> "Плейлисты, программа, логотипы и каналы http и https"
+                ProxyMode.SELECTED -> "Отметьте канал: удерживайте на нём OK и выберите «Через прокси»"
+            }) { proxyMenu() })
+            add(Setting("Прокси-сервер", if (server.host.isEmpty()) "не указан" else (if (server.socks) "SOCKS5  " else "HTTP  ") + "${server.host}:${server.port}") { askProxy() })
+            if (server.host.isNotEmpty()) add(Setting("Проверить прокси", proxyTest) { testProxy() })
+            add(Setting("Обновление", updater.status, updater.found?.let { "Нажмите OK, чтобы установить ${it.version}" } ?: "Нажмите OK, чтобы проверить") { updateMenu() })
+            add(Setting("Проверять обновления при запуске", yes("autoUpdate"), "Не чаще раза в день") { toggle("autoUpdate") })
+            add(Setting("О программе", BuildConfig.VERSION_NAME, "Artic Fox Apps, лицензия GPL-3.0-or-later. Своих каналов у программы нет") {})
+        }
+        settingList.show(settings.size)
+    }
+
+    private fun showClock() {
+        playerClock.visibility = if (on("clock")) View.VISIBLE else View.GONE
+    }
+
+    private fun updateMenu() {
+        val release = updater.found
+        if (release == null) {
+            updater.check()
+            return
+        }
+        if (updater.busy) return
+        openMenu("Версия ${release.version}, ${"%.1f".format(ru, release.size / 1048576.0)} МБ. Сейчас установлена ${BuildConfig.VERSION_NAME}", listOf(
+            "Скачать и установить" to { updater.install() },
+            "Позже" to {},
+        ))
+    }
+
+    private fun proxyMenu() = openMenu("Что идёт через прокси", listOf(
+        "Ничего, прокси выключен" to { setProxyMode(ProxyMode.OFF) },
+        "Всё: плейлисты и каналы" to { setProxyMode(ProxyMode.ALL) },
+        "Только выбранные каналы" to { setProxyMode(ProxyMode.SELECTED) },
+    ))
+
+    private fun setProxyMode(mode: ProxyMode) {
+        if (mode != ProxyMode.OFF && Net.server.host.isEmpty()) {
+            askProxy(mode)
+            return
+        }
+        Net.setMode(applicationContext, mode)
+        proxyChanged()
+    }
+
+    private fun proxyChanged() {
+        proxyTest = ""
+        showSettings()
+        if (playing >= 0) play(playing)
+        if (library.error.isNotEmpty()) library.open(true)
+    }
+
+    private fun testProxy() {
+        proxyTest = "проверяю…"
+        val server = Net.server
+        Net.test {
+            if (server !== Net.server) return@test
+            proxyTest = it
+            if (screen == Screen.SETTINGS) showSettings()
+        }
+    }
+
+    private fun askProxy(mode: ProxyMode? = null) {
+        val server = Net.server
+        var socks = server.socks
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(8), dp(22), 0)
+        }
+        fun kind() = if (socks) "Тип: SOCKS5" else "Тип: HTTP"
+        lateinit var type: TextView
+        type = button(this, kind()) {
+            socks = !socks
+            type.text = kind()
+        }
+        val uri = InputType.TYPE_TEXT_VARIATION_URI
+        val host = field(this, "Адрес, например proxy.example.com", server.host, uri)
+        val port = field(this, "Порт", if (server.port > 0) server.port.toString() else "", 0).apply { inputType = InputType.TYPE_CLASS_NUMBER }
+        val user = field(this, "Логин (если нужен)", server.user, InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+        val password = field(this, "Пароль", server.password, InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        box.addView(type, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        for (f in listOf(host, port, user, password)) box.addView(f)
+        val dialog = AlertDialog.Builder(this).setTitle("Прокси-сервер").setView(box)
+            .setPositiveButton("Сохранить", null).setNegativeButton("Отмена", null).create()
+        dialog.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val problem = Net.save(applicationContext, socks, host.text.toString(), port.text.toString(), user.text.toString(), password.text.toString())
+            if (problem != null) {
+                notify(problem)
+                (if ("порт" in problem) port else host).run {
+                    error = problem
+                    requestFocus()
+                }
+                return@setOnClickListener
+            }
+            dialog.dismiss()
+            if (mode != null) Net.setMode(applicationContext, mode)
+            proxyChanged()
+            testProxy()
+            showSettings()
+        }
+    }
+
+    // 18+
+
+    private fun adultMenu() {
+        if (!library.unlocked) {
+            askPin(false) { showSettings() }
+            return
+        }
+        openMenu("Защита 18+", listOf(
+            "Закрыть сейчас" to {
+                lockAdult()
+                showSettings()
+            },
+            "Сменить PIN-код" to { askPin(true) { notify("PIN-код изменён") } },
+            "Убрать PIN-код" to {
+                openMenu("Убрать PIN-код? Каналы 18+ снова скроются", listOf("Оставить" to {}, "Убрать" to {
+                    stopAdult()
+                    library.removePin()
+                    showSettings()
+                }))
+            },
+        ))
+    }
+
+    private fun stopAdult() {
+        if (playing in library.channels.indices && library.channels[playing].adult) stopPlaying()
+    }
+
+    private fun lockAdult() {
+        pinDialog?.dismiss()
+        if (!library.unlocked) return
+        stopAdult()
+        library.lock()
+        if (screen == Screen.SOURCES || screen == Screen.CATALOG) openScreen(Screen.SOURCES)
+    }
+
+    private var pinDialog: AlertDialog? = null
+
+    /** Asks for the PIN, or for a new one when there is none yet or create is set. */
+    private fun askPin(create: Boolean, done: () -> Unit) {
+        val creating = create || !library.hasPin
+        var pin = ""
+        var first = ""
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(22), dp(16), dp(22), dp(16))
+            setBackgroundColor(Theme.PANEL)
+        }
+        val title = label(this, 18f, bold = true).apply { gravity = Gravity.CENTER }
+        val note = label(this, 13f, Theme.DIM).apply {
+            text = if (creating) "Раздел 18+ только для совершеннолетних" else "Каналы 18+ откроются до выхода из программы"
+            gravity = Gravity.CENTER
+        }
+        val dots = label(this, 28f, Theme.ACCENT).apply {
+            letterSpacing = 0.4f
+            gravity = Gravity.CENTER
+        }
+        fun show() {
+            title.text = if (!creating) "Введите PIN-код" else if (first.isEmpty()) "Придумайте PIN-код" else "Повторите PIN-код"
+            dots.text = "●".repeat(pin.length) + "○".repeat(4 - pin.length)
+        }
+        val dialog = AlertDialog.Builder(this).setView(box).create()
+        fun problem(text: String) {
+            note.text = text
+            note.setTextColor(Theme.STAR)
+        }
+        fun press(key: String) {
+            if (key == "⌫") pin = pin.dropLast(1) else if (pin.length < 4) pin += key
+            if (pin.length == 4) {
+                val typed = pin
+                pin = ""
+                if (creating && first.isEmpty()) {
+                    first = typed
+                } else if (creating && first != typed) {
+                    first = ""
+                    problem("PIN-коды не совпали, придумайте ещё раз")
+                } else {
+                    val wrong = if (creating) library.createPin(typed) else library.unlock(typed)
+                    if (wrong == null) {
+                        dialog.dismiss()
+                        done()
+                        return
+                    }
+                    problem(wrong)
+                }
+            }
+            show()
+        }
+        box.addView(title)
+        box.addView(note, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = root.dp(4) })
+        box.addView(dots)
+        var middle: View? = null
+        for (line in listOf("123", "456", "789", " 0⌫")) {
+            val row = LinearLayout(this)
+            for (c in line) {
+                val key = if (c == ' ') View(this) else button(this, c.toString()) { press(c.toString()) }
+                if (c == '5') middle = key
+                row.addView(key, LinearLayout.LayoutParams(root.dp(64), root.dp(40)).apply { setMargins(root.dp(4), root.dp(4), root.dp(4), root.dp(4)) })
+            }
+            box.addView(row, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        }
+        dialog.setOnKeyListener { _, code, event ->
+            val digit = digitOf(code)
+            val used = digit >= 0 || code == KeyEvent.KEYCODE_DEL
+            if (used && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) press(if (digit >= 0) digit.toString() else "⌫")
+            used
+        }
+        dialog.setOnDismissListener { pinDialog = null }
+        pinDialog = dialog
+        show()
+        dialog.show()
+        dialog.window?.setLayout(root.dp(340), WRAP_CONTENT)
+        middle?.requestFocus()
+    }
+
+    private fun digitOf(code: Int) = when (code) {
+        in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> code - KeyEvent.KEYCODE_0
+        in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> code - KeyEvent.KEYCODE_NUMPAD_0
+        else -> -1
     }
 
     /** Gives the focus to where the work goes on. */
@@ -642,7 +915,7 @@ class MainActivity : Activity() {
             library.group == GROUP_RECENT -> "Здесь будут каналы, которые вы включали"
             library.loading -> "Загружается плейлист…"
             library.error.isNotEmpty() -> library.error
-            library.playlistSize > 0 && library.groups.first().count == 0 -> "В этом плейлисте только каналы 18+, они скрыты"
+            library.playlistSize > 0 && library.groups.first().count == 0 -> "Каналы этого плейлиста скрыты защитой 18+. Открыть их можно в «Настройках»"
             else -> "Каналов нет"
         }
     }
@@ -737,7 +1010,7 @@ class MainActivity : Activity() {
         resumeUid = null
         playing = index
         playingUid = library.uidOf(index)
-        player.play(library.snapshot(index))
+        player.play(library.snapshot(index), Net.forChannel(library.isProxied(index)))
         library.markWatched(index)
         for (list in listOf(channelList, guideChannels, sideList)) list.invalidate()
         if (full) showPanel(false)
@@ -901,11 +1174,7 @@ class MainActivity : Activity() {
             return true
         }
         if (menu.visibility == View.VISIBLE) return super.dispatchKeyEvent(event)
-        val digit = when (code) {
-            in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> code - KeyEvent.KEYCODE_0
-            in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> code - KeyEvent.KEYCODE_NUMPAD_0
-            else -> -1
-        }
+        val digit = digitOf(code)
         if (digit >= 0 && (full || screen == Screen.CHANNELS)) {
             if (down && event.repeatCount == 0) {
                 number = (number + digit).takeLast(5)
@@ -983,6 +1252,10 @@ class MainActivity : Activity() {
         if (index !in library.channels.indices) return
         openMenu(library.channels[index].name, buildList {
             add((if (library.isFavorite(index)) "Убрать из избранного" else "Добавить в избранное") to { toggleFavorite(index) })
+            if (Net.mode == ProxyMode.SELECTED) add((if (library.isProxied(index)) "Не через прокси" else "Через прокси") to {
+                notify(if (library.toggleProxied(index)) "Канал пойдёт через прокси" else "Канал пойдёт напрямую")
+                if (index == playing) play(index)
+            })
             if (index < library.playlistSize) add((if (library.isHidden(index)) "Вернуть в список" else "Скрыть из списка") to {
                 notify(if (library.toggleHidden(index)) "Канал скрыт. Он в группе «Скрытые»" else "Канал снова в списке")
                 listChanged()
@@ -1007,10 +1280,10 @@ class MainActivity : Activity() {
 
     private fun field(context: Context, hint: String, value: String, type: Int) = EditText(context).apply {
         this.hint = hint
+        setSingleLine() // before the type: it would show a password
+        inputType = InputType.TYPE_CLASS_TEXT or type
         setText(value)
         setSelection(value.length)
-        inputType = InputType.TYPE_CLASS_TEXT or type
-        setSingleLine()
     }
 
     private fun askSource(source: Source?) {
@@ -1079,18 +1352,18 @@ class MainActivity : Activity() {
     }
 
     private val hideToast = Runnable { toast.visibility = View.GONE }
-    private fun notify(text: String) {
+    private fun notify(text: String, ms: Long = 2200) {
         toast.text = text
         toast.visibility = View.VISIBLE
         main.removeCallbacks(hideToast)
-        main.postDelayed(hideToast, 2200)
+        main.postDelayed(hideToast, ms)
     }
 
     private fun readCatalog(): List<Country> {
         val json = JSONArray(assets.open("catalog.json").use { it.reader().readText() })
-        return (0 until json.length()).map(json::getJSONObject).filter { it.getString("code") != "18+" }.map { c ->
+        return (0 until json.length()).map(json::getJSONObject).map { c ->
             val lists = c.getJSONArray("lists")
-            Country(c.getString("name"), (0 until lists.length()).map(lists::getJSONObject).map {
+            Country(c.getString("name"), c.getString("code") == "18+", (0 until lists.length()).map(lists::getJSONObject).map {
                 CatalogList(it.getString("name"), it.getString("url"), it.optString("epg"), it.optString("note"), it.optInt("channels"))
             })
         }

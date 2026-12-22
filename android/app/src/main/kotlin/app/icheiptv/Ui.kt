@@ -336,25 +336,31 @@ object Logos {
         override fun poll(timeout: Long, unit: TimeUnit): Runnable? = pollLast(timeout, unit)
     }
     private val pool = ThreadPoolExecutor(3, 3, 5, TimeUnit.SECONDS, queue).apply { allowCoreThreadTimeOut(true) }
+    private lateinit var cache: Cache
+    private var base: okhttp3.OkHttpClient? = null
     private lateinit var client: okhttp3.OkHttpClient
 
     fun init(context: Context) {
-        client = http.newBuilder().cache(Cache(File(context.cacheDir, "logos"), 30L * 1024 * 1024)).readTimeout(10, TimeUnit.SECONDS).build()
+        if (!::cache.isInitialized) cache = Cache(File(context.cacheDir, "logos"), 30L * 1024 * 1024)
     }
 
     /** Main thread only. */
     fun get(url: String, ready: () -> Unit): Bitmap? {
         memory.get(url)?.let { return it }
         if (url in failed || !busy.add(url)) return null
+        if (base !== Net.lists) { // the proxy was switched
+            base = Net.lists
+            client = Net.lists.newBuilder().cache(cache).readTimeout(10, TimeUnit.SECONDS).build()
+        }
         if (queue.size > 60) (queue.pollFirst() as? Load)?.let { busy.remove(it.url) } // long out of sight
-        pool.execute(Load(url, ready))
+        pool.execute(Load(url, client, ready))
         return null
     }
 
-    private class Load(val url: String, val ready: () -> Unit) : Runnable {
+    private class Load(val url: String, val client: okhttp3.OkHttpClient, val ready: () -> Unit) : Runnable {
         override fun run() {
             val bitmap = try {
-                fetch(url)
+                fetch(url, client)
             } catch (_: IOException) {
                 null
             } catch (_: IllegalArgumentException) {
@@ -370,7 +376,7 @@ object Logos {
         }
     }
 
-    private fun fetch(url: String): Bitmap? {
+    private fun fetch(url: String, client: okhttp3.OkHttpClient): Bitmap? {
         val bytes = client.newCall(Request.Builder().url(url).header("User-Agent", USER_AGENT).build()).execute().use {
             if (!it.isSuccessful || it.body.contentLength() > 3_000_000) return null
             it.body.bytes()

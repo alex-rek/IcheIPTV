@@ -145,4 +145,24 @@ class ParsersTest {
         assertTrue(list.channels.size > 50)
         assertEquals(0, list.skipped)
     }
+
+    @Test
+    fun releases() {
+        fun one(tag: String, digest: String = "sha256:AB", draft: Boolean = false) =
+            """{"tag_name":"$tag","draft":$draft,"prerelease":false,"assets":[{"name":"a.apk","size":5,"digest":"$digest","browser_download_url":"https://github.com/x/$tag.apk"}]}"""
+        val all = listOf(one("v9.0.0"), one("android-v0.2.0"), one("android-v0.10.0"), one("android-v0.11.0", ""), one("android-v0.12.0", draft = true))
+        val best = newestRelease("[${all.joinToString(",")}]")!!
+        assertEquals("0.10.0", best.version)
+        assertEquals("ab", best.sha256)
+        assertNull(newestRelease("[]"))
+        assertTrue(isNewer("0.2", "0.1.9"))
+        assertFalse(isNewer("0.2.0", "0.2.0-trial"))
+        assertFalse(isNewer("0.2", "0.2.0"))
+    }
+
+    @Test
+    fun homeHosts() {
+        for (h in listOf("10.0.0.1", "192.168.1.5", "172.16.0.1", "127.0.0.1", "nas", "nas.local", "[::1]", "fd00::1", "fe80::1%wlan0")) assertTrue(h, isHomeHost(h))
+        for (h in listOf("8.8.8.8", "172.32.0.1", "rutube.ru", "2a00:1450::1", "fdj.example.com")) assertFalse(h, isHomeHost(h))
+    }
 }

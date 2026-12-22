@@ -33,6 +33,7 @@ import app.icheiptv.core.vkLiveChannel
 import java.io.IOException
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 
@@ -79,8 +80,11 @@ class Player(private val context: Context, private val surface: SurfaceView) : a
     val paused: Boolean get() = exo?.playWhenReady == false
     val hasSubtitles: Boolean get() = tracks(C.TRACK_TYPE_TEXT).isNotEmpty()
 
-    fun play(target: Channel) {
+    @Volatile private var client = Net.lists
+
+    fun play(target: Channel, through: OkHttpClient) {
         channel = target
+        client = through
         restart()
     }
 
@@ -131,7 +135,7 @@ class Player(private val context: Context, private val surface: SurfaceView) : a
                 else -> broke()
             }
         }
-        call = http.newCall(Request.Builder().url(question).header("User-Agent", agent).build()).also {
+        call = client.newCall(Request.Builder().url(question).header("User-Agent", agent).build()).also {
             it.enqueue(object : Callback {
                 override fun onFailure(call: Call, e: IOException) {
                     answer(PageStream())
@@ -149,7 +153,7 @@ class Player(private val context: Context, private val surface: SurfaceView) : a
         }
     }
 
-    private val headers = OkHttpDataSource.Factory { http.newCall(it) }
+    private val headers = OkHttpDataSource.Factory { client.newCall(it) }
 
     private fun open(url: String, agent: String, referrer: String, hls: Boolean) {
         val scheme = url.substringBefore("://").lowercase()
