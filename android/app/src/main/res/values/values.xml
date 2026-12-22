@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">IcheIPTV</string>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#12151b</item>
+        <item name="android:colorAccent">#2f8fd8</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+</resources>

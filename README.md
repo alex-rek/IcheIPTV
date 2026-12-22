@@ -95,6 +95,13 @@ IPTV-плеер для Windows и Linux: плейлисты M3U/M3U8 и теле
 
 Параметр `--fullscreen` запускает программу сразу во весь экран.
 
+## Android TV
+
+Отдельное приложение в папке `android` (Kotlin, Media3, Android 6.0 и новее). Каталог, RUTUBE, VK Live, избранное, программа, поиск и последний канал при запуске работают так же. Пока нет прокси, каналов 18+ (они скрыты), файлов с диска, вида субтитров и их перевода.
+
+- В списке: OK включает канал рядом, второй OK открывает его на весь экран, долгий OK — избранное и скрытие.
+- В плеере: влево — список каналов, вправо или OK — кнопки, вверх и вниз — соседние каналы, цифры — номер канала, «Назад» — к списку.
+
 ## Сборка
 
 Windows (MSVC 2022, Qt 6.8, архив mpv-dev): `tools\build-win.bat`, результат в `dist-win`. В первый раз собирается и переводчик субтитров, это занимает несколько минут.
@@ -108,6 +115,8 @@ cmake -P translator/build.cmake   # переводчик субтитров, о�
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
 ctest --test-dir build && (cd build && cpack -G DEB)
 ```
+
+Android TV (JDK 17, Android SDK 37): в папке `android` выполните `./gradlew testDebugUnitTest assembleTrial`. APK для проверки: `app/build/outputs/apk/trial/app-trial.apk`.
 
 ## Лицензия
 
