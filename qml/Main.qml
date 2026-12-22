@@ -61,7 +61,6 @@ ApplicationWindow {
     Component.onCompleted: {
         if (startFullscreen || library.setting("fullscreen", "false") === "true")
             visibility = Window.FullScreen
-        player.volume = Number(library.setting("volume", 100))
         const saved = (list, key) => list.find(c => c.id === library.setting(key, "")) || list[0]
         subtitleColor = saved(subtitleColors, "subtitleColor")
         subtitleBack = saved(subtitleBacks, "subtitleBack")
@@ -69,11 +68,23 @@ ApplicationWindow {
         styleSubtitles()
         player.subtitles = library.setting("subtitles", "false") === "true"
         applyBuffer(Math.max(0, bufferModes.findIndex(m => m.id === library.setting("buffer", "normal"))))
+        resume = library.setting("resume", "true") === "true"
         openView(library.sources.length ? "channels" : "sources")
+        const last = library.indexByKey(library.setting("lastChannel", ""))
+        if (resume && library.channel(last).index !== undefined) {
+            library.channels.group = library.setting("lastGroup", "")
+            play(last)
+            openPlayer()
+        }
     }
     onClosing: {
-        library.setSetting("volume", Math.round(player.volume))
         library.setSetting("fullscreen", visibility === Window.FullScreen ? "true" : "false")
+    }
+
+    property bool resume: true // begin with the last channel
+    function setResume(on) {
+        resume = on
+        library.setSetting("resume", on ? "true" : "false")
     }
 
     function openView(name) {
@@ -92,6 +103,7 @@ ApplicationWindow {
         startStream()
         library.markWatched(index)
         library.setSetting("lastChannel", channel.key)
+        library.setSetting("lastGroup", library.channels.group)
     }
     function startStream() {
         playError = ""
@@ -137,6 +149,16 @@ ApplicationWindow {
         library.setSetting(key, choice.id)
         styleSubtitles()
     }
+    // With the translation on, the subtitles are read ahead of the picture and shown by translatedText below.
+    function followSubtitles() {
+        const track = player.subtitleTrack
+        const pictures = ["hdmv_pgs_subtitle", "dvb_subtitle", "dvd_subtitle", "xsub"].includes(track.codec)
+        Translator.reset(track.id !== undefined && !pictures, track.lang || "")
+    }
+    // Closed captions travel inside the picture, so they are not known any earlier than it.
+    readonly property int subtitleLead: Translator.active && player.subtitleTrack.codec !== "eia_608" ? Translator.leadMs : 0
+    onSubtitleLeadChanged: player.setOption("sub-delay", String(-subtitleLead / 1000))
+
     function toggleSubtitles() {
         player.subtitles = !player.subtitles
         library.setSetting("subtitles", player.subtitles ? "true" : "false")
@@ -172,6 +194,8 @@ ApplicationWindow {
     }
     function closePlayer() {
         playerOpen = false
+        if (playing.index !== undefined)
+            channelsView.reveal(playing.index)
         currentView().enter()
     }
     function zap(step) {
@@ -221,10 +245,6 @@ ApplicationWindow {
     function toggleWindow() {
         visibility = visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
     }
-    function changeVolume(step) {
-        player.volume = Math.max(0, Math.min(100, Math.round(player.volume) + step))
-        toast.show(qsTr("Громкость %1%").arg(Math.round(Math.max(0, Math.min(100, player.volume)))))
-    }
 
     Library {
         id: library
@@ -256,6 +276,17 @@ ApplicationWindow {
             if (root.playing.adult && !library.adultUnlocked)
                 root.stopPlaying()
         }
+    }
+    Connections {
+        target: Translator
+        function onActiveChanged() {
+            player.setOption("sub-visibility", Translator.active ? "no" : "yes")
+        }
+    }
+    Binding {
+        target: Translator
+        property: "paused"
+        value: player.paused || player.buffering
     }
     Connections {
         target: Proxy
@@ -479,6 +510,36 @@ ApplicationWindow {
                 stableTimer.restart()
             }
             onPlaybackFailed: root.streamBroke()
+            onSubtitleTrackChanged: root.followSubtitles()
+            onSubtitleText: text => Translator.feed(text, Math.min(root.subtitleLead, bufferedSeconds * 1000))
+        }
+        Rectangle {
+            readonly property var place: root.subtitlePlace
+            readonly property real edge: parent.height * 0.03
+            visible: Translator.active && Translator.text !== "" && !busy.running
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: {
+                if (place.top)
+                    return edge
+                const bottom = (parent.height - edge) * place.position / 100
+                return (root.playerOpen && overlay.shown ? Math.min(bottom, overlay.panelTop) : bottom) - height
+            }
+            width: translatedText.width + translatedText.font.pixelSize * 0.6
+            height: translatedText.height + translatedText.font.pixelSize * 0.2
+            color: root.subtitleBack.color
+            Text {
+                id: translatedText
+                anchors.centerIn: parent
+                width: Math.min(implicitWidth, parent.parent.width * 0.86)
+                text: Translator.text
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+                color: root.subtitleColor.color
+                style: root.subtitleBack.id === "none" ? Text.Outline : Text.Normal
+                styleColor: "black"
+                font.pixelSize: Math.max(9, parent.parent.height * 0.046)
+            }
         }
         BusyIndicator {
             id: busy

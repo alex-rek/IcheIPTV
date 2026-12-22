@@ -33,7 +33,7 @@ QtObject {
 
     // Letter shortcuts have to work in the Russian keyboard layout too: same physical keys.
     function letter(event) {
-        const map = { "а": "f", "в": "d", "ь": "m" }
+        const map = { "а": "f", "в": "d" }
         const t = event.text.toLowerCase()
         return map[t] || t
     }

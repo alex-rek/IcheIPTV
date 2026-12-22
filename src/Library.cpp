@@ -11,6 +11,7 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QNetworkReply>
 #include <QPasswordDigestor>
 #include <QRandomGenerator>
@@ -90,6 +91,50 @@ QVariantMap toMap(const Programme &p, qint64 shift)
             {QStringLiteral("description"), p.description}};
 }
 
+QString uidOf(const Channel &ch)
+{
+    return ch.source + u'|' + ch.key();
+}
+
+QString toJson(const Channel &ch)
+{
+    QJsonObject o{{"source", ch.source}, {"name", ch.name}, {"url", ch.url}};
+    const auto add = [&o](const char *key, const QString &value) {
+        if (!value.isEmpty())
+            o.insert(QLatin1String(key), value);
+    };
+    add("logo", ch.logo);
+    add("group", ch.group);
+    add("tvgId", ch.tvgId);
+    add("tvgName", ch.tvgName);
+    add("userAgent", ch.userAgent);
+    add("referrer", ch.referrer);
+    if (ch.tvgShiftHours != 0)
+        o.insert(QStringLiteral("shift"), ch.tvgShiftHours);
+    if (ch.adult)
+        o.insert(QStringLiteral("adult"), true);
+    return QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Compact));
+}
+
+Channel fromJson(const QString &text)
+{
+    const QJsonObject o = QJsonDocument::fromJson(text.toUtf8()).object();
+    const auto get = [&o](const char *key) { return o.value(QLatin1String(key)).toString(); };
+    Channel ch;
+    ch.source = get("source");
+    ch.name = get("name");
+    ch.url = get("url");
+    ch.logo = get("logo");
+    ch.group = get("group");
+    ch.tvgId = get("tvgId");
+    ch.tvgName = get("tvgName");
+    ch.userAgent = get("userAgent");
+    ch.referrer = get("referrer");
+    ch.tvgShiftHours = o.value(QLatin1String("shift")).toDouble();
+    ch.adult = o.value(QLatin1String("adult")).toBool();
+    return ch;
+}
+
 qint64 shiftOf(const Channel &ch)
 {
     return qint64(ch.tvgShiftHours * hourMs);
@@ -126,6 +171,25 @@ Library::Library(QObject *parent) : QObject(parent), m_model(new ChannelModel(th
     m_pinBlockedUntil = s.value(QStringLiteral("adult/blockedUntil")).toLongLong();
     connect(this, &Library::sourcesChanged, this, &Library::listChanged);
 
+    const QStringList favorites = s.value(QStringLiteral("favoriteChannels")).toStringList();
+    for (const QString &text : favorites) {
+        const Channel ch = fromJson(text);
+        if (!ch.url.isEmpty() && !m_favoriteSet.contains(::uidOf(ch))) {
+            m_favorites.append(ch);
+            m_favoriteSet.insert(::uidOf(ch));
+        }
+    }
+    m_last = fromJson(s.value(QStringLiteral("lastChannel")).toString());
+    for (auto [name, marks] : {std::pair("hidden", &m_hidden), std::pair("proxied", &m_proxied)}) {
+        s.beginGroup(QLatin1String(name));
+        const QStringList ids = s.childKeys();
+        for (const QString &id : ids) {
+            const QStringList keys = s.value(id).toStringList();
+            marks->insert(id, QSet<QString>(keys.cbegin(), keys.cend()));
+        }
+        s.endGroup();
+    }
+
     // Guides of sources that are gone.
     const QFileInfoList old = QDir(cacheDir()).entryInfoList({QStringLiteral("epg-*")}, QDir::Files);
     for (const QFileInfo &f : old)
@@ -141,6 +205,9 @@ Library::Library(QObject *parent) : QObject(parent), m_model(new ChannelModel(th
         activateSource(active);
     else if (!firstSource().isEmpty())
         activateSource(firstSource());
+    else
+        clearData(); // the saved channels are there without any playlist
+    convertOtherFavorites();
 }
 
 const Library::Source *Library::source(const QString &id) const
@@ -260,10 +327,19 @@ void Library::removeSource(const QString &id)
     m_sources.removeIf([&](const Source &src) { return src.id == id; });
     QFile::remove(playlistCache(id));
     QSettings s = openSettings();
-    s.remove(QStringLiteral("favorites/") + id);
+    s.remove(QStringLiteral("favorites/") + id); // the format before 0.3
     s.remove(QStringLiteral("recent/") + id);
     s.remove(QStringLiteral("hidden/") + id);
-    s.remove(QStringLiteral("proxied/") + id);
+    m_hidden.remove(id);
+    // Favourites stay, and so does their way through the proxy.
+    if (std::none_of(m_favorites.cbegin(), m_favorites.cend(), [&](const Channel &ch) { return ch.source == id; })) {
+        s.remove(QStringLiteral("proxied/") + id);
+        m_proxied.remove(id);
+    }
+    if (m_last.source == id) {
+        m_last = Channel();
+        s.remove(QStringLiteral("lastChannel"));
+    }
     if (id == m_active)
         activateSource(firstSource());
     else
@@ -346,16 +422,7 @@ void Library::activateSource(const QString &id)
     m_active = id;
     saveSources();
     clearData();
-    const QSettings s = openSettings();
-    m_favorites = s.value(QStringLiteral("favorites/") + id).toStringList();
-    m_favoriteSet = QSet<QString>(m_favorites.cbegin(), m_favorites.cend());
-    m_recent = s.value(QStringLiteral("recent/") + id).toStringList();
-    const auto keys = [&s, &id](const QString &name) {
-        const QStringList list = s.value(name + u'/' + id).toStringList();
-        return QSet<QString>(list.cbegin(), list.cend());
-    };
-    m_hidden = keys(QStringLiteral("hidden"));
-    m_proxied = keys(QStringLiteral("proxied"));
+    m_recent = openSettings().value(QStringLiteral("recent/") + id).toStringList();
     emit sourcesChanged();
     if (source(id))
         loadPlaylist(false);
@@ -370,7 +437,9 @@ void Library::clearData()
         if (reply)
             reply->abort();
     m_playlist = Playlist();
+    m_count = 0;
     m_adultCount = 0;
+    appendSaved();
     m_epg = EpgData();
     m_guideIds.clear();
     m_epgLoadedAt = 0;
@@ -471,7 +540,7 @@ void Library::loadPlaylist(bool force)
     const QString cache = playlistCache(src.id);
     const qint64 age = fileAge(cache);
     const bool refresh = force || age < 0 || age > playlistMaxAge;
-    if (age >= 0 && m_playlist.channels.isEmpty())
+    if (age >= 0 && !m_count)
         parsePlaylist(cache, QUrl(src.location), false, refresh);
     if (refresh)
         downloadPlaylist();
@@ -523,9 +592,13 @@ void Library::parsePlaylist(const QString &path, const QUrl &base, bool fresh, b
             QFile::rename(path, cache);
         }
         m_playlist = playlist;
+        m_count = static_cast<int>(playlist.channels.size());
         m_adultCount = static_cast<int>(std::count_if(playlist.channels.cbegin(), playlist.channels.cend(),
                                                       [](const Channel &ch) { return ch.adult; }));
         m_guideIds.clear();
+        convertFavorites(m_active, playlist.channels);
+        refreshSaved();
+        appendSaved();
         m_model->rebuild();
         emit groupsChanged();
         emit channelsLoaded();
@@ -539,7 +612,7 @@ void Library::parsePlaylist(const QString &path, const QUrl &base, bool fresh, b
 void Library::loadEpg(bool force)
 {
     const Source *src = source(m_active);
-    if (!src || m_playlist.channels.isEmpty())
+    if (!src || !m_count)
         return;
     ++m_epgGeneration;
     m_epgLoadedAt = QDateTime::currentMSecsSinceEpoch(); // also after a failure: try again in some hours, not every minute
@@ -597,7 +670,7 @@ void Library::parseEpg(const QStringList &files)
     };
     const int generation = m_epgGeneration;
     const QList<Channel> channels = m_playlist.channels;
-    QtConcurrent::run([files, channels]() {
+    QtConcurrent::run([files, channels, count = m_count]() {
         const qint64 now = QDateTime::currentMSecsSinceEpoch();
         Result result;
         for (const QString &path : files) {
@@ -629,7 +702,7 @@ void Library::parseEpg(const QStringList &files)
                 if (id.isEmpty() && !ch.tvgName.isEmpty())
                     id = result.data.idByName.value(normaliseChannelName(ch.tvgName));
             }
-            result.matched += id.isEmpty() ? 0 : 1;
+            result.matched += id.isEmpty() || result.ids.size() >= count ? 0 : 1;
             result.ids.append(id);
         }
         return result;
@@ -643,7 +716,7 @@ void Library::parseEpg(const QStringList &files)
         }
         m_epg = result.data;
         m_guideIds = result.ids;
-        setEpgStatus(tr("Телепрограмма есть для %1 из %2 каналов").arg(result.matched).arg(m_guideIds.size()));
+        setEpgStatus(tr("Телепрограмма есть для %1 из %2 каналов").arg(result.matched).arg(m_count));
         ++m_epgRevision;
         emit epgChanged();
         m_model->refreshProgrammes();
@@ -691,13 +764,14 @@ QVariantMap Library::channel(int index) const
     const Channel &ch = m_playlist.channels[index];
     const Source *src = source(m_active);
     return {{"index", index},
-            {"key", ch.key()},
-            {"number", index + 1},
+            {"key", uidOf(index)},
+            {"number", index < m_count ? index + 1 : 0},
+            {"foreign", index >= m_count}, // saved from another playlist
             {"name", ch.name},
             {"logo", ch.logo},
             {"group", ch.group},
             {"url", ch.url},
-            {"userAgent", ch.userAgent.isEmpty() && src ? src->userAgent : ch.userAgent},
+            {"userAgent", ch.userAgent.isEmpty() && src && index < m_count ? src->userAgent : ch.userAgent},
             {"referrer", ch.referrer},
             {"adult", ch.adult},
             {"hidden", isHidden(index)},
@@ -708,32 +782,209 @@ QVariantMap Library::channel(int index) const
 int Library::indexByKey(const QString &key) const
 {
     for (int i = 0; i < m_playlist.channels.size(); ++i)
-        if (m_playlist.channels[i].key() == key)
+        if (uidOf(i) == key)
             return i;
     return -1;
 }
 
+QString Library::uidOf(int index) const
+{
+    return sourceOf(index) + u'|' + m_playlist.channels.at(index).key();
+}
+
+// The channel with everything it takes from its playlist, so that it can be played without it.
+Channel Library::snapshot(int index) const
+{
+    Channel ch = m_playlist.channels.at(index);
+    if (index >= m_count)
+        return ch;
+    ch.source = m_active;
+    if (const Source *src = source(m_active)) {
+        ch.adult = ch.adult || src->adult;
+        if (ch.userAgent.isEmpty())
+            ch.userAgent = src->userAgent;
+    }
+    return ch;
+}
+
+void Library::saveFavorites()
+{
+    QStringList list;
+    for (const Channel &ch : std::as_const(m_favorites))
+        list.append(toJson(ch));
+    openSettings().setValue(QStringLiteral("favoriteChannels"), list);
+}
+
+// The open playlist is fresh: addresses in the saved copies of its channels may be out of date.
+void Library::refreshSaved()
+{
+    QHash<QString, QList<int>> places;
+    for (const Channel &ch : std::as_const(m_favorites))
+        places.insert(ch.key(), {});
+    places.insert(m_last.key(), {});
+    for (int i = 0; i < m_count; ++i)
+        if (const auto it = places.find(m_playlist.channels[i].key()); it != places.end())
+            it->append(i);
+
+    // The same channel may be listed twice under one name; then the copy that was chosen wins.
+    const auto find = [&](const Channel &saved, bool sameUrl) {
+        const QList<int> list = places.value(saved.key());
+        for (int i : list)
+            if (m_playlist.channels[i].url == saved.url)
+                return i;
+        return list.isEmpty() || sameUrl ? -1 : list.first();
+    };
+    bool changed = false;
+    bool proxied = false;
+    for (qsizetype n = m_favorites.size() - 1; n >= 0; --n) {
+        Channel &ch = m_favorites[n];
+        const bool orphan = ch.source != m_active && !source(ch.source); // its playlist was removed and may be back
+        if (ch.source != m_active && !orphan)
+            continue;
+        const int i = find(ch, orphan);
+        if (i < 0)
+            continue;
+        if (orphan) {
+            m_favoriteSet.remove(::uidOf(ch));
+            changed = true;
+            if (m_proxied.value(ch.source).contains(ch.key())) {
+                m_proxied[m_active].insert(ch.key());
+                proxied = true;
+            }
+            if (m_favoriteSet.contains(uidOf(i))) {
+                m_favorites.removeAt(n);
+                continue;
+            }
+            m_favoriteSet.insert(uidOf(i));
+        }
+        const Channel fresh = snapshot(i);
+        changed = changed || toJson(fresh) != toJson(ch);
+        ch = fresh;
+    }
+    if (changed)
+        saveFavorites();
+    if (proxied) {
+        const QSet<QString> &keys = m_proxied[m_active];
+        openSettings().setValue(QStringLiteral("proxied/") + m_active, QStringList(keys.cbegin(), keys.cend()));
+    }
+    if (m_last.source == m_active && !m_last.url.isEmpty()) {
+        const int i = find(m_last, false);
+        if (i >= 0 && toJson(snapshot(i)) != toJson(m_last)) {
+            m_last = snapshot(i);
+            openSettings().setValue(QStringLiteral("lastChannel"), toJson(m_last));
+        }
+    }
+}
+
+// Only ever adds to the end, so the indexes in use stay valid.
+void Library::appendSaved()
+{
+    QList<Channel> missing = m_favorites;
+    if (!m_last.url.isEmpty() && !m_favoriteSet.contains(::uidOf(m_last)))
+        missing.append(m_last);
+    if (missing.isEmpty())
+        return;
+    QSet<QString> have;
+    for (int i = 0; i < m_playlist.channels.size(); ++i)
+        have.insert(uidOf(i));
+    for (const Channel &ch : std::as_const(missing))
+        if (!have.contains(::uidOf(ch)))
+            m_playlist.channels.append(ch);
+}
+
+// Before 0.3 every playlist had its own favourites, and only their keys were kept.
+void Library::convertFavorites(const QString &id, const QList<Channel> &channels)
+{
+    QSettings s = openSettings();
+    const QString name = QStringLiteral("favorites/") + id;
+    QStringList old = s.value(name).toStringList();
+    const Source *src = source(id);
+    if (old.isEmpty() || !src)
+        return;
+    QHash<QString, const Channel *> byKey;
+    for (const QString &key : std::as_const(old))
+        byKey.insert(key, nullptr);
+    for (const Channel &ch : channels)
+        if (const auto it = byKey.find(ch.key()); it != byKey.end() && !*it)
+            *it = &ch;
+    old.removeIf([&](const QString &key) {
+        const Channel *found = byKey.value(key);
+        if (!found)
+            return false; // may appear after a refresh
+        Channel ch = *found;
+        ch.source = id;
+        ch.adult = ch.adult || src->adult;
+        if (ch.userAgent.isEmpty())
+            ch.userAgent = src->userAgent;
+        if (!m_favoriteSet.contains(::uidOf(ch))) {
+            m_favoriteSet.insert(::uidOf(ch));
+            m_favorites.append(ch);
+        }
+        return true;
+    });
+    saveFavorites();
+    if (old.isEmpty())
+        s.remove(name);
+    else
+        s.setValue(name, old);
+}
+
+void Library::convertOtherFavorites()
+{
+    const QSettings s = openSettings();
+    for (const Source &src : std::as_const(m_sources)) {
+        if (src.id == m_active || s.value(QStringLiteral("favorites/") + src.id).toStringList().isEmpty())
+            continue;
+        const QString builtin = builtinPath(src.location);
+        const QString path = isWeb(src.location) ? playlistCache(src.id) : builtin.isEmpty() ? src.location : builtin;
+        const QUrl base = isWeb(src.location) ? QUrl(src.location) : builtin.isEmpty() ? QUrl::fromLocalFile(src.location) : QUrl();
+        QtConcurrent::run([path, base]() {
+            QFile file(path);
+            return file.open(QIODevice::ReadOnly) && file.size() <= maxPlaylist ? parseM3u(file.readAll(), base) : Playlist();
+        }).then(this, [this, id = src.id](const Playlist &playlist) {
+            convertFavorites(id, playlist.channels);
+            appendSaved();
+            m_model->rebuild();
+        });
+    }
+}
+
 bool Library::isFavorite(int index) const
 {
-    return !m_favoriteSet.isEmpty() && m_favoriteSet.contains(m_playlist.channels.at(index).key());
+    return !m_favoriteSet.isEmpty() && m_favoriteSet.contains(uidOf(index));
 }
 
 void Library::toggleFavorite(int index)
 {
     if (index < 0 || index >= m_playlist.channels.size())
         return;
-    const QString key = m_playlist.channels[index].key();
-    if (m_favoriteSet.remove(key)) {
-        m_favorites.removeAll(key);
+    const QString uid = uidOf(index);
+    if (m_favoriteSet.remove(uid)) {
+        // A channel of another playlist keeps its place in the list until the next refresh: it may be playing.
+        m_favorites.removeIf([&](const Channel &ch) { return ::uidOf(ch) == uid; });
     } else {
-        m_favoriteSet.insert(key);
-        m_favorites.append(key);
+        m_favoriteSet.insert(uid);
+        m_favorites.append(snapshot(index));
     }
-    openSettings().setValue(QStringLiteral("favorites/") + m_active, m_favorites);
+    saveFavorites();
     if (m_model->group() == QLatin1String("*fav"))
         m_model->rebuild();
     else
         m_model->refreshChannel(index);
+}
+
+// In the order they were added, whatever playlist is open.
+QList<int> Library::favoriteIndexes() const
+{
+    QHash<QString, QList<int>> places;
+    if (!m_favorites.isEmpty())
+        for (int i = 0; i < m_playlist.channels.size(); ++i)
+            if (isFavorite(i) && !isLocked(i) && !isHidden(i))
+                places[uidOf(i)].append(i);
+    QList<int> list;
+    for (const Channel &ch : m_favorites)
+        list.append(places.value(::uidOf(ch)));
+    return list;
 }
 
 int Library::visibleCount() const
@@ -744,19 +995,21 @@ int Library::visibleCount() const
     return count;
 }
 
-bool Library::isMarked(const QSet<QString> &keys, int index) const
+bool Library::isMarked(const Marks &marks, int index) const
 {
-    return !keys.isEmpty() && keys.contains(m_playlist.channels.at(index).key());
+    const auto it = marks.constFind(sourceOf(index));
+    return it != marks.cend() && !it->isEmpty() && it->contains(m_playlist.channels.at(index).key());
 }
 
-bool Library::toggleMark(QSet<QString> &keys, const QString &name, int index)
+bool Library::toggleMark(Marks &marks, const QString &name, int index)
 {
     if (index < 0 || index >= m_playlist.channels.size())
         return false;
     const QString key = m_playlist.channels[index].key();
+    QSet<QString> &keys = marks[sourceOf(index)];
     if (!keys.remove(key))
         keys.insert(key);
-    openSettings().setValue(name + u'/' + m_active, QStringList(keys.cbegin(), keys.cend()));
+    openSettings().setValue(name + u'/' + sourceOf(index), QStringList(keys.cbegin(), keys.cend()));
     return true;
 }
 
@@ -778,7 +1031,9 @@ void Library::markWatched(int index)
 {
     if (index < 0 || index >= m_playlist.channels.size())
         return;
-    const QString key = m_playlist.channels[index].key();
+    m_last = snapshot(index);
+    openSettings().setValue(QStringLiteral("lastChannel"), toJson(m_last));
+    const QString key = index < m_count ? m_playlist.channels[index].key() : uidOf(index);
     m_recent.removeAll(key);
     m_recent.prepend(key);
     m_recent = m_recent.mid(0, 30);
@@ -789,7 +1044,7 @@ QList<int> Library::recentIndexes() const
 {
     QHash<QString, int> byKey;
     for (int i = static_cast<int>(m_playlist.channels.size()) - 1; i >= 0; --i)
-        byKey.insert(m_playlist.channels[i].key(), i);
+        byKey.insert(i < m_count ? m_playlist.channels[i].key() : uidOf(i), i);
     QList<int> list;
     for (const QString &key : m_recent)
         if (const auto it = byKey.constFind(key); it != byKey.cend() && !isLocked(*it) && !isHidden(*it))

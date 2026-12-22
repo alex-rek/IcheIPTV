@@ -2,6 +2,7 @@
 #include "core/AdultFilter.h"
 #include "core/HlsMaster.h"
 #include "core/M3uParser.h"
+#include "core/SentenceBuilder.h"
 #include "core/TextDecoding.h"
 #include "core/XmltvParser.h"
 
@@ -15,6 +16,72 @@ class TestParsers : public QObject
 {
     Q_OBJECT
 private slots:
+    void rollingCaptions()
+    {
+        SentenceBuilder b;
+        QStringList got;
+        const auto take = [&](const QList<SentenceBuilder::Sentence> &list) { for (const auto &s : list) got << s.text; };
+        take(b.add("SATURDAY. I THINK THE", 0));
+        QCOMPARE(got, QStringList{"Saturday."});
+        take(b.add("SATURDAY. I THINK THE\nMUCH MORE INT", 100));
+        take(b.add("SATURDAY. I THINK THE\nMUCH MORE INTERESTING", 200)); // the last word has grown
+        take(b.add("", 250));
+        take(b.add("MUCH MORE INTERESTING\nWEATHER IS NEXT WEEK.", 300)); // rolled up
+        QCOMPARE(got.size(), 1); // the end mark may turn out to be a point inside a number
+        take(b.add("WEATHER IS NEXT WEEK.\n>> THANK YOU, MATT.", 400));
+        QCOMPARE(got.last(), "I think the much more interesting weather is next week.");
+        QCOMPARE(b.idle(900).size(), 0);
+        const auto last = b.idle(1200);
+        QCOMPARE(last.size(), 1);
+        QCOMPARE(last[0].text, "Thank you, Matt.");
+        QCOMPARE(last[0].start, 400);
+        QVERIFY(last[0].speaker);
+        QVERIFY(b.idle(9999).isEmpty());
+    }
+
+    void captionPauses()
+    {
+        SentenceBuilder b;
+        QVERIFY(b.add("RATES ROSE 3.", 0).isEmpty());
+        QVERIFY(b.add("RATES ROSE 3.5 PERCENT", 300).isEmpty());
+        QVERIFY(b.idle(2000).isEmpty());
+        const auto s = b.idle(2900);
+        QCOMPARE(s.size(), 1);
+        QCOMPARE(s[0].text, "Rates rose 3.5 percent");
+        QVERIFY(b.add("[MUSIC PLAYING]", 4000).isEmpty());
+        QVERIFY(b.idle(9000).isEmpty());
+    }
+
+    void captionHurry()
+    {
+        const QString text = "WE HAVE A LOT OF WARM AIR COMING UP FROM THE SOUTH AND IT WILL RAIN HERE BY";
+        SentenceBuilder b;
+        QVERIFY(b.add(text, 0).isEmpty());
+        b.clear();
+        const auto s = b.add(text, 0, true);
+        QCOMPARE(s.size(), 1);
+        QCOMPARE(s[0].text, "We have a lot of warm air coming up from the south");
+    }
+
+    void captionLanguage()
+    {
+        SentenceBuilder b;
+        b.add("EL PRESIDENTE DE LA REPUBLICA HABLA CON LOS PERIODISTAS SOBRE LA ECONOMIA DEL PAIS.", 0);
+        const auto s = b.idle(1000);
+        QCOMPARE(s.size(), 1);
+        QVERIFY(!s[0].english);
+        b.clear();
+        b.add("We think you should keep that in mind as well for the weekend.", 0);
+        QVERIFY(b.idle(1000).at(0).english);
+    }
+
+    void captionCase()
+    {
+        QCOMPARE(sentenceCase("DARREN'S STORM HITS SAN FRANCISCO AT 5 A.M. ON MONDAY."), "Darren's storm hits San Francisco at 5 a.m. on Monday.");
+        QCOMPARE(sentenceCase("THE U.S. AND I'M SURE DR. SMITH"), "The U.S. and I'm sure Dr. Smith");
+        QCOMPARE(sentenceCase("Already in Normal case, NATO."), "Already in Normal case, NATO.");
+    }
+
     void m3uAttributes()
     {
         const Playlist p = parseM3u(

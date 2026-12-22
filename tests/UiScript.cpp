@@ -71,7 +71,8 @@ void runUiScript(QQuickWindow *window)
         return;
 #ifdef Q_OS_WIN
     window->setFlag(Qt::WindowDoesNotAcceptFocus);
-    window->setPosition(-4000, 100); // out of the user's sight
+    // Out of the user's sight. Side by side, because a window covered by another one is not drawn and plays nothing.
+    window->setPosition(-4000 - 1300 * int(QCoreApplication::applicationPid() / 4 % 8), 100);
 #endif
     step(window, std::make_shared<QStringList>(script.split(u';', Qt::SkipEmptyParts)));
 }

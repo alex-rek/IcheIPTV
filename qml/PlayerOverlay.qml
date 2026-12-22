@@ -2,8 +2,8 @@
 import QtQuick
 import IcheIPTV
 
-// Keys and the information panel of the full player. The panel shows itself on a channel change and hides again;
-// while a button has the focus, the arrows walk along the buttons instead of switching channels.
+// Keys and the information panel of the full player. The panel shows itself on a channel change and hides again.
+// Right goes to its buttons and walks along them, left opens the list of channels.
 FocusScope {
     id: root
     required property Library library
@@ -11,6 +11,7 @@ FocusScope {
     required property var app
 
     property bool shown: false
+    readonly property real panelTop: height - panel.height - 48 // subtitles stay above it
     readonly property var channel: app.playing
     readonly property var schedule: library.epgRevision > 0 && channel.index !== undefined ? library.upcoming(channel.index, 2) : []
     readonly property var current: schedule.length && schedule[0].start <= Date.now() ? schedule[0] : null
@@ -27,18 +28,26 @@ FocusScope {
     property int aspect: 0
 
     function enter() {
+        side.close()
         keys.forceActiveFocus()
         show()
     }
     function show() {
+        if (side.visible)
+            return
         shown = true
         hideTimer.restart()
     }
     function hide() {
         shown = false
         hideTimer.stop()
-        if (app.playerOpen) // the timer may fire after the player was closed; the list has the focus then
+        if (app.playerOpen && !side.visible) // the timer may fire after the player was closed; the list has the focus then
             keys.forceActiveFocus()
+    }
+    function openList() {
+        shown = false
+        hideTimer.stop()
+        side.open()
     }
     function trackName(list, off) {
         const i = list.findIndex(t => t.selected)
@@ -73,9 +82,8 @@ FocusScope {
                 root.show()
             last = Qt.point(mouse.x, mouse.y)
         }
-        onClicked: root.show()
+        onClicked: side.visible ? side.close() : root.show()
         onDoubleClicked: root.app.toggleWindow()
-        onWheel: wheel => root.app.changeVolume(wheel.angleDelta.y > 0 ? 5 : -5)
     }
 
     Item {
@@ -85,6 +93,11 @@ FocusScope {
             if (Theme.isOk(event)) {
                 root.show()
                 favoriteButton.forceActiveFocus()
+            } else if (event.key === Qt.Key_Right) {
+                root.show()
+                firstButton.forceActiveFocus()
+            } else if (event.key === Qt.Key_Left) {
+                root.openList()
             } else if (event.key === Qt.Key_Up || event.key === Qt.Key_PageUp || event.key === Qt.Key_ChannelUp) {
                 root.app.zap(event.key === Qt.Key_Up || event.key === Qt.Key_PageUp ? -1 : 1)
             } else if (event.key === Qt.Key_Down || event.key === Qt.Key_PageDown || event.key === Qt.Key_ChannelDown) {
@@ -103,13 +116,6 @@ FocusScope {
         if (event.key === Qt.Key_Space || event.key === Qt.Key_MediaTogglePlayPause || event.key === Qt.Key_MediaPlay
                 || event.key === Qt.Key_MediaPause) {
             player.togglePause()
-            show()
-        } else if (event.key === Qt.Key_Right || event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) {
-            app.changeVolume(5)
-        } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Minus) {
-            app.changeVolume(-5)
-        } else if (letter === "m") {
-            player.toggleMute()
             show()
         } else if (letter === "f") {
             app.toggleWindow()
@@ -242,7 +248,7 @@ FocusScope {
                     event.accepted = true
                 }
 
-                Btn { text: qsTr("К списку"); onClicked: root.app.closePlayer() }
+                Btn { id: firstButton; text: qsTr("К списку"); onClicked: root.app.closePlayer() }
                 Btn { text: qsTr("Предыдущий"); onClicked: { root.show(); root.app.zap(-1) } }
                 Btn { text: root.player.paused ? qsTr("Продолжить") : qsTr("Пауза"); onClicked: { root.show(); root.player.togglePause() } }
                 Btn { text: qsTr("Следующий"); onClicked: { root.show(); root.app.zap(1) } }
@@ -261,17 +267,31 @@ FocusScope {
                     text: qsTr("Субтитры: %1").arg(root.trackName(root.subTracks, qsTr("выкл.")))
                     onClicked: { root.show(); root.nextTrack(root.subTracks, "sid", true) }
                 }
+                Btn {
+                    visible: Translator.available && root.player.subtitleTrack.id !== undefined
+                    text: !Translator.enabled ? qsTr("Перевод: выкл.") : Translator.state === "downloading" ? qsTr("Перевод: загрузка %1%").arg(Translator.progress)
+                        : Translator.state === "failed" ? qsTr("Перевод: ошибка") : Translator.state === "starting" ? qsTr("Перевод: запуск…")
+                        : Translator.active ? qsTr("Перевод: русский") : qsTr("Перевод: не английский")
+                    onClicked: { root.show(); Translator.enabled = !Translator.enabled }
+                }
                 Btn { text: qsTr("Кадр: %1").arg(root.aspects[root.aspect].title); onClicked: { root.show(); root.nextAspect() } }
                 Btn {
                     text: qsTr("Буфер: %1").arg(root.app.bufferModes[root.app.bufferMode].title)
                     onClicked: { root.show(); root.app.nextBuffer() }
                 }
-                Btn { text: root.player.muted ? qsTr("Включить звук") : qsTr("Без звука"); onClicked: { root.show(); root.player.toggleMute() } }
                 Btn {
                     text: root.app.visibility === Window.FullScreen ? qsTr("В окне") : qsTr("Во весь экран")
                     onClicked: { root.show(); root.app.toggleWindow() }
                 }
             }
         }
+    }
+
+    ChannelPanel {
+        id: side
+        height: parent.height
+        library: root.library
+        app: root.app
+        onClosed: if (root.app.playerOpen) keys.forceActiveFocus()
     }
 }

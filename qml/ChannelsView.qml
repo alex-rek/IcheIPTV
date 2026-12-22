@@ -13,8 +13,10 @@ FocusScope {
             if (channelList.currentIndex < 0)
                 channelList.currentIndex = 0
             channelList.forceActiveFocus()
-        } else
+        } else {
+            groupList.waiting = library.loading
             groupList.forceActiveFocus()
+        }
     }
     function reveal(index) {
         const row = library.channels.rowOf(index)
@@ -23,13 +25,15 @@ FocusScope {
     }
 
     function afterLoad() {
+        groupList.checkGroup()
         channelList.restoreRow()
-        const last = library.indexByKey(library.setting("lastChannel", ""))
-        if (last >= 0 && app.playing.index === undefined) {
+        const running = app.playing.index !== undefined
+        const last = running ? app.playing.index : library.indexByKey(library.setting("lastChannel", ""))
+        if (last >= 0 && (!running || app.playerOpen)) {
             reveal(last)
             channelList.positionViewAtIndex(channelList.currentIndex, ListView.Center)
         }
-        if (visible && !app.playerOpen && groupList.activeFocus)
+        if (visible && !app.playerOpen && groupList.activeFocus && groupList.waiting)
             enter()
     }
 
@@ -47,12 +51,14 @@ FocusScope {
         model: root.library.groups
         ScrollBar.vertical: ScrollBar {}
         // Rebuilding the list after a refresh would jump back to the top.
-        onModelChanged: {
+        onModelChanged: checkGroup()
+        function checkGroup() {
             const i = root.library.groups.findIndex(g => g.id === root.library.channels.group)
-            if (i < 0)
+            if (i < 0 && !root.library.loading) // the group of the last channel is not known before the playlist is
                 root.library.channels.group = ""
             currentIndex = Math.max(0, i)
         }
+        property bool waiting: false // has the focus only because there are no channels yet
 
         function open(index) {
             currentIndex = index
@@ -100,9 +106,16 @@ FocusScope {
                 onClicked: { groupList.forceActiveFocus(); groupList.open(parent.index) }
             }
         }
+        // The group under the cursor is open at once.
         Keys.onPressed: event => {
-            if (Theme.isOk(event)) {
-                open(currentIndex)
+            waiting = false
+            if (event.key === Qt.Key_Down || event.key === Qt.Key_Up && currentIndex > 0) {
+                const next = currentIndex + (event.key === Qt.Key_Down ? 1 : -1)
+                if (next < count)
+                    open(next)
+            } else if (Theme.isOk(event)) {
+                if (root.library.channels.search)
+                    open(currentIndex)
                 if (channelList.count)
                     channelList.forceActiveFocus()
             } else if (event.key === Qt.Key_Right && channelList.count) {
@@ -182,7 +195,7 @@ FocusScope {
                 width: 44
                 anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: Text.AlignRight
-                text: row.number
+                text: row.number > 0 ? row.number : ""
                 color: Theme.dim
                 font.pixelSize: Theme.small
             }
@@ -352,7 +365,7 @@ FocusScope {
 
         // The conditions tie the calls to the properties that announce new data. A bare read of the property
         // is not enough: the QML compiler removes it.
-        readonly property var channel: root.library.channelCount > 0 ? root.library.channel(root.selected) : ({})
+        readonly property var channel: root.library.channelCount >= 0 ? root.library.channel(root.selected) : ({})
         readonly property var schedule: root.library.epgRevision > 0 ? root.library.upcoming(root.selected, 12) : []
 
         Text {

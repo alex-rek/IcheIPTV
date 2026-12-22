@@ -1,0 +1,13 @@
+icheiptv-translate is a separate program that translates subtitles without the Internet.
+
+It contains the inference engine of Firefox Translations (Bergamot Translator and Marian NMT):
+  https://github.com/mozilla/translations  (directory "inference")
+  Mozilla Public License 2.0: https://www.mozilla.org/MPL/2.0/
+  Marian NMT: MIT License, https://github.com/marian-nmt/marian-dev
+The exact version and all changes made to it are in translator/build.cmake of the IcheIPTV source code.
+
+The engine includes SentencePiece and ruy (Apache License 2.0), intgemm, yaml-cpp, spdlog and CLI11 (MIT and BSD
+licenses), PCRE2 (BSD License) and other libraries listed in its source code.
+
+The English-Russian language model comes from Mozilla (MPL 2.0) and is downloaded by IcheIPTV from Mozilla's server
+when the translation is turned on for the first time.

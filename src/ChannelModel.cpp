@@ -30,7 +30,7 @@ QVariant ChannelModel::data(const QModelIndex &modelIndex, int role) const
     case LogoRole:
         return ch.logo;
     case NumberRole:
-        return index + 1;
+        return index < m_library->channelCount() ? index + 1 : 0; // no number for a favourite from another playlist
     case FavoriteRole:
         return m_library->isFavorite(index);
     case ProxiedRole:
@@ -72,17 +72,18 @@ void ChannelModel::rebuild()
     const QString needle = m_search.trimmed();
     if (!needle.isEmpty()) {
         // A search always covers the whole playlist, whatever group is open.
-        for (int i = 0; i < all.size(); ++i)
+        for (int i = 0; i < m_library->channelCount(); ++i)
             if (!m_library->isLocked(i) && !m_library->isHidden(i) && all[i].name.contains(needle, Qt::CaseInsensitive))
                 m_rows.append(i);
     } else if (m_group == QLatin1String("*recent")) {
         m_rows = m_library->recentIndexes();
+    } else if (m_group == QLatin1String("*fav")) {
+        m_rows = m_library->favoriteIndexes();
     } else {
-        const bool favorites = m_group == QLatin1String("*fav");
         const bool hidden = m_group == QLatin1String("*hidden");
-        for (int i = 0; i < all.size(); ++i)
+        for (int i = 0; i < m_library->channelCount(); ++i)
             if (!m_library->isLocked(i) && m_library->isHidden(i) == hidden
-                && (hidden || (favorites ? m_library->isFavorite(i) : m_group.isEmpty() || all[i].groups.contains(m_group))))
+                && (hidden || m_group.isEmpty() || all[i].groups.contains(m_group)))
                 m_rows.append(i);
     }
     endResetModel();

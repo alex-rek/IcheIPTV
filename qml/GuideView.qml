@@ -72,7 +72,7 @@ FocusScope {
         clip: true
         Text {
             width: parent.width
-            text: root.library.channelCount > 0 ? root.library.channel(root.selected).name || "" : ""
+            text: root.library.channelCount >= 0 ? root.library.channel(root.selected).name || "" : ""
             textFormat: Text.PlainText
             elide: Text.ElideRight
             color: Theme.dim

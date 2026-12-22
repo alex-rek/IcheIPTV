@@ -13,7 +13,9 @@ FocusScope {
     visible: false
     enabled: visible
 
-    readonly property var actions: [
+    // A favourite from another playlist is not in this one's list, so there is nothing to hide.
+    readonly property var actions: channel.foreign ? allActions.slice(0, 2) : allActions
+    readonly property var allActions: [
         { title: channel.favorite ? qsTr("Убрать из избранного") : qsTr("Добавить в избранное"), mark: channel.favorite ? "★" : "☆" },
         { title: qsTr("Через прокси"), mark: channel.proxied ? "✓" : "" },
         { title: channel.hidden ? qsTr("Вернуть в список") : qsTr("Скрыть из списка"), mark: "" }

@@ -142,6 +142,12 @@ FocusScope {
                     onClicked: root.app.toggleWindow()
                 }
             }
+            Choice {
+                title: qsTr("При запуске")
+                options: [{ id: "on", title: qsTr("Включать последний канал") }, { id: "off", title: qsTr("Показывать список") }]
+                value: root.app.resume ? "on" : "off"
+                onChosen: option => root.app.setResume(option.id === "on")
+            }
             Note { text: qsTr("Если каналы заикаются, выберите буфер больше: канал будет включаться дольше, но идти ровнее.") }
 
             Heading { text: qsTr("Субтитры") }
@@ -168,6 +174,25 @@ FocusScope {
                 options: root.app.subtitlePlaces
                 value: root.app.subtitlePlace.id
                 onChosen: option => root.app.setSubtitleStyle("subtitlePlace", option)
+            }
+            Choice {
+                visible: Translator.available
+                title: qsTr("Перевод")
+                options: [{ id: "off", title: qsTr("Выключен") }, { id: "on", title: qsTr("С английского на русский") }]
+                value: Translator.enabled ? "on" : "off"
+                onChosen: option => {
+                    if (option.id === "on" && Translator.state === "failed")
+                        Translator.retry()
+                    Translator.enabled = option.id === "on"
+                }
+            }
+            Note {
+                visible: Translator.available
+                color: Translator.state === "failed" ? Theme.danger : Theme.dim
+                text: Translator.state === "downloading" ? qsTr("Скачивается языковая модель: %1%").arg(Translator.progress)
+                    : Translator.state === "failed" ? Translator.error
+                    : Translator.enabled ? qsTr("Машинный перевод, возможны ошибки. Он работает на этом компьютере, субтитры никуда не отправляются.")
+                    : qsTr("Машинный перевод английских субтитров. При включении один раз скачивается языковая модель, 35 МБ.")
             }
             Rectangle { // a sample
                 width: 384

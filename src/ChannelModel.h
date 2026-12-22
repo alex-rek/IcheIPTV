@@ -6,7 +6,7 @@
 
 class Library;
 
-// The channels of the active source, narrowed by group and search text.
+// The channels of the active source, narrowed by group and search text. Favourites are those of all sources.
 // "index" in QML-facing calls is the channel's place in the playlist, "row" its place in this filtered view.
 class ChannelModel : public QAbstractListModel
 {

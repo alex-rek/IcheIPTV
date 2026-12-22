@@ -20,6 +20,7 @@ struct Channel
     QString userAgent;
     QString referrer;
     double tvgShiftHours = 0;
+    QString source;       // id of the playlist it was saved from; empty for the channels of the open playlist
 
     // Identity that survives a playlist refresh: stream URLs often carry tokens that change.
     bool adult = false;   // shown only after the PIN

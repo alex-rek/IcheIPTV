@@ -5,6 +5,7 @@
 #include "core/Channel.h"
 
 #include <QDateTime>
+#include <QHash>
 #include <QNetworkAccessManager>
 #include <QObject>
 #include <QPointer>
@@ -44,7 +45,7 @@ public:
     QString activeSource() const { return m_active; }
     ChannelModel *channels() const { return m_model; }
     QVariantList groups() const;
-    int channelCount() const { return static_cast<int>(m_playlist.channels.size()); }
+    int channelCount() const { return m_count; } // of the playlist itself, without the saved channels after it
     bool loading() const { return m_loading; }
     QString error() const { return m_error; }
     QString epgStatus() const { return m_epgStatus; }
@@ -83,7 +84,9 @@ public:
     Q_INVOKABLE QVariant setting(const QString &key, const QVariant &fallback) const;
     Q_INVOKABLE void setSetting(const QString &key, const QVariant &value);
 
+    // The open playlist, then the saved channels that are not in it: favourites and the last watched one.
     const QList<Channel> &channelList() const { return m_playlist.channels; }
+    QList<int> favoriteIndexes() const;
     bool isFavorite(int index) const;
     bool isHidden(int index) const { return isMarked(m_hidden, index); }
     bool isProxied(int index) const { return isMarked(m_proxied, index); }
@@ -107,8 +110,17 @@ private:
     };
 
     const Source *source(const QString &id) const;
-    bool isMarked(const QSet<QString> &keys, int index) const;
-    bool toggleMark(QSet<QString> &keys, const QString &name, int index);
+    using Marks = QHash<QString, QSet<QString>>; // playlist id -> keys of its channels
+    bool isMarked(const Marks &marks, int index) const;
+    bool toggleMark(Marks &marks, const QString &name, int index);
+    QString sourceOf(int index) const { return index < m_count ? m_active : m_playlist.channels.at(index).source; }
+    QString uidOf(int index) const; // tells apart channels with one key in different playlists
+    Channel snapshot(int index) const;
+    void saveFavorites();
+    void refreshSaved();
+    void appendSaved();
+    void convertFavorites(const QString &id, const QList<Channel> &channels);
+    void convertOtherFavorites();
     QString firstSource() const; // that may be shown now
     QString addSource(Source src);
     void setAdultUnlocked(bool unlocked);
@@ -134,17 +146,19 @@ private:
     QList<Source> m_sources;
     QString m_active;
     Playlist m_playlist;
+    int m_count = 0;
     int m_adultCount = 0;
     QByteArray m_pinSalt;
     QByteArray m_pinHash;
     int m_pinFailures = 0;
     qint64 m_pinBlockedUntil = 0;
     bool m_adultUnlocked = false;
-    QStringList m_favorites;
-    QSet<QString> m_favoriteSet;
+    QList<Channel> m_favorites; // of all playlists, complete, so that they play whatever playlist is open
+    QSet<QString> m_favoriteSet; // their uids
+    Channel m_last;             // the last watched one; no address if there is none
     QStringList m_recent;
-    QSet<QString> m_hidden;
-    QSet<QString> m_proxied;
+    Marks m_hidden;
+    Marks m_proxied;
     EpgData m_epg;
     QStringList m_guideIds; // per channel: its id in m_epg, empty if the guide does not have it
     qint64 m_epgLoadedAt = 0;

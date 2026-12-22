@@ -182,14 +182,13 @@ MpvObject::MpvObject(QQuickItem *parent) : QQuickFramebufferObject(parent)
 
     mpv_observe_property(m_mpv, 0, "vo-configured", MPV_FORMAT_FLAG);
     mpv_observe_property(m_mpv, 0, "pause", MPV_FORMAT_FLAG);
-    mpv_observe_property(m_mpv, 0, "mute", MPV_FORMAT_FLAG);
     mpv_observe_property(m_mpv, 0, "paused-for-cache", MPV_FORMAT_FLAG);
     mpv_observe_property(m_mpv, 0, "cache-buffering-state", MPV_FORMAT_INT64);
     mpv_observe_property(m_mpv, 0, "demuxer-cache-duration", MPV_FORMAT_DOUBLE);
-    mpv_observe_property(m_mpv, 0, "volume", MPV_FORMAT_DOUBLE);
     mpv_observe_property(m_mpv, 0, "width", MPV_FORMAT_INT64);
     mpv_observe_property(m_mpv, 0, "height", MPV_FORMAT_INT64);
     mpv_observe_property(m_mpv, 0, "track-list", MPV_FORMAT_NODE);
+    mpv_observe_property(m_mpv, 0, "sub-text", MPV_FORMAT_STRING);
 
     // In this order: mpv calls back once and then stays silent until the events are read, so a wakeup that
     // arrives before the connection exists would leave the player deaf for good.
@@ -267,16 +266,10 @@ void MpvObject::handleProperty(const mpv_event_property *prop)
         } else if (name == "pause") {
             m_paused = on;
             emit pausedChanged();
-        } else if (name == "mute") {
-            m_muted = on;
-            emit mutedChanged();
         } else if (name == "paused-for-cache") {
             m_stalled = on;
             emit bufferingChanged();
         }
-    } else if (prop->format == MPV_FORMAT_DOUBLE && name == "volume") {
-        m_volume = *static_cast<double *>(prop->data);
-        emit volumeChanged();
     } else if (name == "cache-buffering-state" || name == "demuxer-cache-duration") {
         int &field = name == "cache-buffering-state" ? m_bufferPercent : m_bufferedSeconds;
         const int value = prop->format == MPV_FORMAT_INT64 ? static_cast<int>(*static_cast<int64_t *>(prop->data))
@@ -289,6 +282,8 @@ void MpvObject::handleProperty(const mpv_event_property *prop)
         const int value = prop->format == MPV_FORMAT_INT64 ? static_cast<int>(*static_cast<int64_t *>(prop->data)) : 0;
         (name == "width" ? m_videoSize.rwidth() : m_videoSize.rheight()) = value;
         emit videoSizeChanged();
+    } else if (name == "sub-text") {
+        emit subtitleText(prop->format == MPV_FORMAT_STRING ? QString::fromUtf8(*static_cast<char **>(prop->data)) : QString());
     } else if (prop->format == MPV_FORMAT_NODE && name == "track-list") {
         m_tracks.clear();
         const auto *list = static_cast<mpv_node *>(prop->data);
@@ -309,11 +304,19 @@ void MpvObject::handleProperty(const mpv_event_property *prop)
             }
             m_tracks.append(track);
         }
-        m_subtitleShown = std::any_of(m_tracks.cbegin(), m_tracks.cend(), [](const QVariant &item) {
+        const auto shown = std::find_if(m_tracks.cbegin(), m_tracks.cend(), [](const QVariant &item) {
             const QVariantMap track = item.toMap();
             return track.value(QStringLiteral("type")) == QLatin1String("sub") && track.value(QStringLiteral("selected")).toBool();
         });
+        m_subtitleShown = shown != m_tracks.cend();
         emit tracksChanged();
+        const QVariantMap track = m_subtitleShown ? shown->toMap() : QVariantMap();
+        // The list is sent again whenever any detail of any track changes.
+        const auto same = [&](const QString &key) { return track.value(key) == m_subtitleTrack.value(key); };
+        if (!same(QStringLiteral("id")) || !same(QStringLiteral("codec")) || !same(QStringLiteral("lang"))) {
+            m_subtitleTrack = track;
+            emit subtitleTrackChanged();
+        }
         pickSubtitles();
     }
 }
@@ -390,6 +393,12 @@ void MpvObject::play(const QString &url, const QString &userAgent, const QString
     // Per-file options: the track choice of the previous channel means nothing on this one.
     QStringList options{QStringLiteral("aid=auto"), m_subtitles ? QStringLiteral("sid=auto") : QStringLiteral("sid=no"), QStringLiteral("pause=no"),
                         opt("http-proxy", viaProxy ? proxy->playerAddress() : QString())};
+#ifndef Q_OS_WIN
+    // FFmpeg 7 of Debian takes the end of every playlist for a broken connection and asks for it again and again, so
+    // many HLS channels never start. HLS repeats lost pieces by itself.
+    if (QUrl(url).path().endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive))
+        options << opt("stream-lavf-o", QStringLiteral("reconnect=0"));
+#endif
     if (!userAgent.isEmpty())
         options << opt("user-agent", userAgent);
     if (!referrer.isEmpty())
@@ -458,7 +467,11 @@ void MpvObject::onRenderContextReady()
 {
     m_renderReady = true;
     if (!m_pendingLoad.isEmpty())
+#ifdef Q_OS_WIN
         m_loadTimer.start(0);
+#else
+        m_loadTimer.start(1000); // the same renderer shows black if the program begins with a channel
+#endif
 }
 
 void MpvObject::onBlackOutput()
@@ -486,16 +499,6 @@ void MpvObject::stop()
 void MpvObject::togglePause()
 {
     command({QStringLiteral("cycle"), QStringLiteral("pause")});
-}
-
-void MpvObject::toggleMute()
-{
-    command({QStringLiteral("cycle"), QStringLiteral("mute")});
-}
-
-void MpvObject::setVolume(double volume)
-{
-    setOption(QStringLiteral("volume"), QString::number(qBound(0.0, volume, 100.0)));
 }
 
 void MpvObject::setOption(const QString &name, const QString &value)
