@@ -13,7 +13,7 @@ QHash<int, QByteArray> ChannelModel::roleNames() const
 {
     return {{IndexRole, "channelIndex"}, {NameRole, "name"},         {LogoRole, "logo"},
             {NumberRole, "number"},      {FavoriteRole, "favorite"}, {NowTitleRole, "nowTitle"},
-            {NowProgressRole, "nowProgress"}};
+            {NowProgressRole, "nowProgress"}, {ProxiedRole, "proxied"}};
 }
 
 QVariant ChannelModel::data(const QModelIndex &modelIndex, int role) const
@@ -33,6 +33,8 @@ QVariant ChannelModel::data(const QModelIndex &modelIndex, int role) const
         return index + 1;
     case FavoriteRole:
         return m_library->isFavorite(index);
+    case ProxiedRole:
+        return m_library->isProxied(index);
     case NowTitleRole:
         return m_library->nowPlaying(index).title;
     case NowProgressRole: {
@@ -71,14 +73,16 @@ void ChannelModel::rebuild()
     if (!needle.isEmpty()) {
         // A search always covers the whole playlist, whatever group is open.
         for (int i = 0; i < all.size(); ++i)
-            if (all[i].name.contains(needle, Qt::CaseInsensitive))
+            if (!m_library->isLocked(i) && !m_library->isHidden(i) && all[i].name.contains(needle, Qt::CaseInsensitive))
                 m_rows.append(i);
     } else if (m_group == QLatin1String("*recent")) {
         m_rows = m_library->recentIndexes();
     } else {
         const bool favorites = m_group == QLatin1String("*fav");
+        const bool hidden = m_group == QLatin1String("*hidden");
         for (int i = 0; i < all.size(); ++i)
-            if (favorites ? m_library->isFavorite(i) : m_group.isEmpty() || all[i].groups.contains(m_group))
+            if (!m_library->isLocked(i) && m_library->isHidden(i) == hidden
+                && (hidden || (favorites ? m_library->isFavorite(i) : m_group.isEmpty() || all[i].groups.contains(m_group))))
                 m_rows.append(i);
     }
     endResetModel();

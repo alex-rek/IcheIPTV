@@ -9,9 +9,11 @@ FocusScope {
     required property var app
 
     function enter() {
-        if (channelList.count)
+        if (channelList.count) {
+            if (channelList.currentIndex < 0)
+                channelList.currentIndex = 0
             channelList.forceActiveFocus()
-        else
+        } else
             groupList.forceActiveFocus()
     }
     function reveal(index) {
@@ -163,6 +165,7 @@ FocusScope {
             required property string name
             required property string logo
             required property bool favorite
+            required property bool proxied
             required property string nowTitle
             required property double nowProgress
             readonly property bool isPlaying: root.app.playing.index === channelIndex
@@ -196,7 +199,7 @@ FocusScope {
             Column {
                 anchors.left: logoItem.right
                 anchors.leftMargin: 12
-                anchors.right: star.left
+                anchors.right: proxyMark.left
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 3
@@ -230,13 +233,25 @@ FocusScope {
                 id: rowMouse
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: {
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: mouse => {
                     channelList.forceActiveFocus()
                     channelList.currentIndex = row.index
-                    if (!row.isPlaying)
+                    if (mouse.button === Qt.RightButton)
+                        root.app.openChannelMenu(row.channelIndex)
+                    else if (!row.isPlaying)
                         root.app.play(row.channelIndex)
                 }
-                onDoubleClicked: root.app.openPlayer()
+                onDoubleClicked: mouse => { if (mouse.button === Qt.LeftButton) root.app.openPlayer() }
+            }
+            Text {
+                id: proxyMark
+                anchors.right: star.left
+                height: parent.height
+                verticalAlignment: Text.AlignVCenter
+                text: row.proxied && Proxy.mode === "selected" ? qsTr("прокси") : ""
+                color: Theme.accent
+                font.pixelSize: Theme.small
             }
             Text {
                 id: star
@@ -261,7 +276,7 @@ FocusScope {
         OkHold {
             id: hold
             onTapped: if (root.selected >= 0) root.app.choose(root.selected)
-            onHeld: root.app.toggleFavorite(root.selected)
+            onHeld: root.app.openChannelMenu(root.selected)
         }
         onActiveFocusChanged: hold.cancel()
         Keys.onReleased: event => {
@@ -293,7 +308,9 @@ FocusScope {
                 currentIndex = 0
             } else if (event.key === Qt.Key_End) {
                 currentIndex = count - 1
-            } else if (event.key === Qt.Key_Menu || Theme.letter(event) === "d") {
+            } else if (event.key === Qt.Key_Menu) {
+                root.app.openChannelMenu(root.selected)
+            } else if (Theme.letter(event) === "d") {
                 root.app.toggleFavorite(root.selected)
             } else if (Theme.letter(event) === "f") {
                 root.app.toggleWindow()
@@ -316,10 +333,12 @@ FocusScope {
             color: Theme.dim
             font.pixelSize: Theme.large
             text: root.library.loading ? qsTr("Загружается плейлист…")
-                : !root.library.sources.length ? qsTr("Плейлистов пока нет. Добавьте свой на вкладке «Плейлисты».")
+                : !root.library.sources.length ? qsTr("Плейлистов пока нет. Выберите готовый или добавьте свой на вкладке «Плейлисты».")
                 : root.library.channels.search ? qsTr("Ничего не найдено")
                 : root.library.error && !root.library.channelCount ? root.library.error
-                : root.library.channels.group === "*fav" ? qsTr("Чтобы добавить канал в избранное, удерживайте OK (Enter) или нажмите на звёздочку")
+                : root.library.hiddenCount > 0 && !root.library.visibleCount ? qsTr("Каналы этого плейлиста скрыты защитой 18+. Открыть их можно в настройках.")
+                : root.library.channelCount > 0 && !root.library.visibleCount ? qsTr("Все каналы скрыты. Вернуть их можно в группе «Скрытые»")
+                : root.library.channels.group === "*fav" ? qsTr("Чтобы добавить канал в избранное, удерживайте на нём OK (Enter) или нажмите на звёздочку")
                 : qsTr("Здесь пока пусто")
         }
     }

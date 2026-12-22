@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Artic Fox Apps
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "Library.h"
+#include "Proxy.h"
 
 #include <QCommandLineParser>
 #include <QDir>
@@ -44,6 +45,17 @@ private:
     QString m_dir;
 };
 
+// TV systems (IcheOS) turn on Qt's system-wide on-screen keyboard for every program. IcheIPTV has its own, made for
+// a remote; together they flicker and take the focus from each other. Other input methods are left alone.
+void disableSystemKeyboard()
+{
+    for (const char *name : {"QT_IM_MODULE", "QT_IM_MODULES"}) { // the second one is a list, since Qt 6.7
+        QByteArrayList modules = qgetenv(name).split(';');
+        if (modules.removeAll("qtvirtualkeyboard") > 0)
+            qputenv(name, modules.isEmpty() ? QByteArray("compose") : modules.join(';'));
+    }
+}
+
 } // namespace
 
 int main(int argc, char *argv[])
@@ -51,6 +63,8 @@ int main(int argc, char *argv[])
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL); // MpvObject draws through OpenGL
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
         qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");
+
+    disableSystemKeyboard();
 
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("IcheIPTV"));
@@ -73,6 +87,7 @@ int main(int argc, char *argv[])
     parser.addOption(fullscreen);
     parser.process(app);
 
+    Proxy::instance(); // before the first request
     LogoNetworkFactory logos(Library::cacheDir() + QStringLiteral("/logos"));
     QQmlApplicationEngine engine;
     engine.setNetworkAccessManagerFactory(&logos);

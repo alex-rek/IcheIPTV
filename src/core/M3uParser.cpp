@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "M3uParser.h"
+#include "AdultFilter.h"
 #include "TextDecoding.h"
 
 #include <QDir>
@@ -179,6 +180,7 @@ Playlist parseM3u(const QByteArray &data, const QUrl &baseUrl)
                             result.groups.append(group);
                         }
                     }
+                    pending.adult = looksAdult(pending);
                     result.channels.append(pending);
                 }
             }

@@ -18,7 +18,7 @@ class ChannelModel : public QAbstractListModel
     Q_PROPERTY(int count READ count NOTIFY countChanged)
 
 public:
-    enum Role { IndexRole = Qt::UserRole + 1, NameRole, LogoRole, NumberRole, FavoriteRole, NowTitleRole, NowProgressRole };
+    enum Role { IndexRole = Qt::UserRole + 1, NameRole, LogoRole, NumberRole, FavoriteRole, NowTitleRole, NowProgressRole, ProxiedRole };
 
     explicit ChannelModel(Library *library);
 
@@ -26,7 +26,7 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
-    // "" = all, "*fav" = favourites, "*recent" = recently watched, anything else = playlist group
+    // "" = all, "*fav" = favourites, "*recent" = recently watched, "*hidden" = hidden by the user, anything else = playlist group
     QString group() const { return m_group; }
     void setGroup(const QString &group);
     QString search() const { return m_search; }

@@ -147,11 +147,14 @@ FocusScope {
 
         Connections {
             target: root.library.channels
+            function onModelAboutToBeReset() { grid.keepRow = grid.currentIndex }
             function onModelReset() { Qt.callLater(grid.restoreRow) }
+            function onFilterChanged() { grid.keepRow = 0 }
         }
+        property int keepRow: 0
         function restoreRow() {
             if (count && currentIndex < 0)
-                currentIndex = 0
+                currentIndex = Math.max(0, Math.min(keepRow, count - 1))
         }
 
         delegate: Item {
@@ -195,9 +198,14 @@ FocusScope {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: {
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: mouse => {
                         grid.forceActiveFocus()
                         grid.currentIndex = line.index
+                        if (mouse.button === Qt.RightButton) {
+                            root.app.openChannelMenu(line.channelIndex)
+                            return
+                        }
                         root.app.choose(line.channelIndex)
                     }
                 }
@@ -270,7 +278,7 @@ FocusScope {
         OkHold {
             id: hold
             onTapped: if (root.selected >= 0) root.choose()
-            onHeld: root.app.toggleFavorite(root.selected)
+            onHeld: root.app.openChannelMenu(root.selected)
         }
         onActiveFocusChanged: hold.cancel()
         Keys.onReleased: event => {
@@ -297,7 +305,9 @@ FocusScope {
                 root.goNow()
             } else if (Theme.isBack(event) || event.key === Qt.Key_Backspace) {
                 root.app.openView("channels")
-            } else if (event.key === Qt.Key_Menu || Theme.letter(event) === "d") {
+            } else if (event.key === Qt.Key_Menu) {
+                root.app.openChannelMenu(root.selected)
+            } else if (Theme.letter(event) === "d") {
                 root.app.toggleFavorite(root.selected)
             } else if (Theme.letter(event) === "f") {
                 root.app.toggleWindow()

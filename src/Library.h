@@ -20,7 +20,12 @@ class Library : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
-    Q_PROPERTY(QVariantList sources READ sources NOTIFY sourcesChanged)
+    Q_PROPERTY(QVariantList sources READ sources NOTIFY listChanged)
+    Q_PROPERTY(QVariantList catalog READ catalog CONSTANT) // [{code, name, lists: [{name, url, epg, note, channels}]}]
+    Q_PROPERTY(bool hasPin READ hasPin NOTIFY adultChanged)
+    Q_PROPERTY(bool adultUnlocked READ adultUnlocked NOTIFY adultChanged)
+    Q_PROPERTY(int visibleCount READ visibleCount NOTIFY groupsChanged) // in the list of all channels
+    Q_PROPERTY(int hiddenCount READ hiddenCount NOTIFY groupsChanged) // adult channels of this playlist while locked
     Q_PROPERTY(QString activeSource READ activeSource NOTIFY sourcesChanged)
     Q_PROPERTY(ChannelModel *channels READ channels CONSTANT)
     Q_PROPERTY(QVariantList groups READ groups NOTIFY groupsChanged)
@@ -48,14 +53,29 @@ public:
     // Return an error text, empty on success. id is empty for a new source.
     Q_INVOKABLE QString saveSource(const QString &id, const QString &name, const QString &location,
                                    const QString &epgUrl, const QString &userAgent);
+    Q_INVOKABLE QString addFromCatalog(const QVariantMap &list, bool adult);
     Q_INVOKABLE void removeSource(const QString &id);
     Q_INVOKABLE void activateSource(const QString &id);
     Q_INVOKABLE void reload();
     Q_INVOKABLE static QString localPath(const QUrl &url) { return url.toLocalFile(); }
 
+    // Adult content is hidden until the PIN is entered, and again after a restart. Texts are errors, empty on success.
+    QVariantList catalog() const;
+    bool hasPin() const { return !m_pinHash.isEmpty(); }
+    bool adultUnlocked() const { return m_adultUnlocked; }
+    int visibleCount() const;
+    int hiddenCount() const { return m_adultUnlocked ? 0 : m_adultCount; }
+    bool isLocked(int index) const { return !m_adultUnlocked && m_playlist.channels.at(index).adult; }
+    Q_INVOKABLE QString createPin(const QString &pin); // the first one, or a new one while unlocked
+    Q_INVOKABLE QString unlockAdult(const QString &pin);
+    Q_INVOKABLE void lockAdult();
+    Q_INVOKABLE void removePin(); // only while unlocked
+
     Q_INVOKABLE QVariantMap channel(int index) const;
     Q_INVOKABLE int indexByKey(const QString &key) const;
     Q_INVOKABLE void toggleFavorite(int index);
+    Q_INVOKABLE void toggleHidden(int index);  // hidden channels are listed in the group "*hidden" only
+    Q_INVOKABLE void toggleProxied(int index); // goes through the proxy when that is on for selected channels
     Q_INVOKABLE void markWatched(int index);
     Q_INVOKABLE QVariantList programmes(int index, double fromMs, double toMs) const;
     Q_INVOKABLE QVariantList upcoming(int index, int count) const; // the first one is on the air now, if known
@@ -65,11 +85,15 @@ public:
 
     const QList<Channel> &channelList() const { return m_playlist.channels; }
     bool isFavorite(int index) const;
+    bool isHidden(int index) const { return isMarked(m_hidden, index); }
+    bool isProxied(int index) const { return isMarked(m_proxied, index); }
     QList<int> recentIndexes() const;
     Programme nowPlaying(int index) const;
 
 signals:
-    void sourcesChanged();
+    void sourcesChanged(); // another playlist is active
+    void listChanged();
+    void adultChanged();
     void groupsChanged();
     void channelsLoaded();
     void statusChanged();
@@ -79,9 +103,15 @@ private:
     struct Source
     {
         QString id, name, location, epgUrl, userAgent;
+        bool adult = false; // the whole playlist
     };
 
     const Source *source(const QString &id) const;
+    bool isMarked(const QSet<QString> &keys, int index) const;
+    bool toggleMark(QSet<QString> &keys, const QString &name, int index);
+    QString firstSource() const; // that may be shown now
+    QString addSource(Source src);
+    void setAdultUnlocked(bool unlocked);
     void saveSources();
     void clearData();
     void loadPlaylist(bool force);
@@ -104,9 +134,17 @@ private:
     QList<Source> m_sources;
     QString m_active;
     Playlist m_playlist;
+    int m_adultCount = 0;
+    QByteArray m_pinSalt;
+    QByteArray m_pinHash;
+    int m_pinFailures = 0;
+    qint64 m_pinBlockedUntil = 0;
+    bool m_adultUnlocked = false;
     QStringList m_favorites;
     QSet<QString> m_favoriteSet;
     QStringList m_recent;
+    QSet<QString> m_hidden;
+    QSet<QString> m_proxied;
     EpgData m_epg;
     QStringList m_guideIds; // per channel: its id in m_epg, empty if the guide does not have it
     qint64 m_epgLoadedAt = 0;

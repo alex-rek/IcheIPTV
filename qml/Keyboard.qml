@@ -140,7 +140,7 @@ FocusScope {
                 clip: true
                 Text {
                     id: typed
-                    readonly property string value: root.field ? root.field.text : ""
+                    readonly property string value: root.field ? root.field.displayText : "" // dots for a password
                     readonly property int cursor: root.field ? root.field.cursorPosition : 0
                     // Long addresses scroll so that the cursor stays in sight.
                     x: Math.min(12, parent.width - 24 - before.advanceWidth)

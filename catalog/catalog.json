@@ -1,0 +1,3289 @@
+[
+ {
+  "code": "*",
+  "name": "Весь мир",
+  "lists": [
+   {
+    "name": "Весь мир: рабочие каналы",
+    "url": "https://dearbulut.github.io/iptv/playlists/online.m3u",
+    "channels": 8785,
+    "note": "IPTV Nexus, нерабочие ссылки убирают"
+   },
+   {
+    "name": "Весь мир: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/index.m3u",
+    "channels": 11592,
+    "note": "самый полный список"
+   },
+   {
+    "name": "Весь мир: Free-TV",
+    "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
+    "channels": 2202,
+    "note": "бесплатные каналы по странам"
+   }
+  ]
+ },
+ {
+  "code": "RU",
+  "name": "Россия",
+  "lists": [
+   {
+    "name": "Русские каналы",
+    "url": "https://frozenb079.github.io/iptv-ru/ru-best.m3u",
+    "channels": 336,
+    "note": "по одной ссылке на канал, группы на русском",
+    "epg": "https://iptvx.one/EPG_LITE"
+   },
+   {
+    "name": "Россия с телепрограммой",
+    "url": "https://raw.githubusercontent.com/davidarny/ru-iptv-epg/data/playlist.m3u",
+    "channels": 453,
+    "note": "каналы iptv-org с подобранной программой"
+   },
+   {
+    "name": "Россия: большой список",
+    "url": "https://ngrch.github.io/iptv/ru.m3u",
+    "channels": 797,
+    "note": "часть каналов доступна только в России"
+   },
+   {
+    "name": "Музыка и радио",
+    "url": "https://ngrch.github.io/iptv/music.m3u",
+    "channels": 315
+   },
+   {
+    "name": "Каналы на русском языке",
+    "url": "https://iptv-org.github.io/iptv/languages/rus.m3u",
+    "channels": 595,
+    "note": "iptv-org, все страны",
+    "epg": "https://iptvx.one/EPG_LITE"
+   },
+   {
+    "name": "Россия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ru.m3u",
+    "channels": 453
+   },
+   {
+    "name": "Россия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ru.m3u",
+    "channels": 446,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "US",
+  "name": "США",
+  "lists": [
+   {
+    "name": "Сакраменто и Калифорния",
+    "url": "builtin:us-ca-sacramento.m3u",
+    "channels": 119,
+    "note": "проверенная подборка, местные каналы и новости"
+   },
+   {
+    "name": "Калифорния",
+    "url": "https://iptv-org.github.io/iptv/subdivisions/us-ca.m3u",
+    "channels": 102,
+    "note": "iptv-org"
+   },
+   {
+    "name": "США: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/us.m3u",
+    "channels": 1555
+   },
+   {
+    "name": "США: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/us.m3u",
+    "channels": 1698,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "UA",
+  "name": "Украина",
+  "lists": [
+   {
+    "name": "Украина: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ua.m3u",
+    "channels": 157
+   },
+   {
+    "name": "Украина: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ua.m3u",
+    "channels": 139,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BY",
+  "name": "Беларусь",
+  "lists": [
+   {
+    "name": "Беларусь: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/by.m3u",
+    "channels": 26
+   },
+   {
+    "name": "Беларусь: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/by.m3u",
+    "channels": 15,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "KZ",
+  "name": "Казахстан",
+  "lists": [
+   {
+    "name": "Казахстан: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/kz.m3u",
+    "channels": 35
+   },
+   {
+    "name": "Казахстан: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/kz.m3u",
+    "channels": 30,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "AU",
+  "name": "Австралия",
+  "lists": [
+   {
+    "name": "Австралия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/au.m3u",
+    "channels": 79
+   },
+   {
+    "name": "Австралия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/au.m3u",
+    "channels": 44,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "AT",
+  "name": "Австрия",
+  "lists": [
+   {
+    "name": "Австрия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/at.m3u",
+    "channels": 101
+   },
+   {
+    "name": "Австрия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/at.m3u",
+    "channels": 32,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "AZ",
+  "name": "Азербайджан",
+  "lists": [
+   {
+    "name": "Азербайджан: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/az.m3u",
+    "channels": 8
+   },
+   {
+    "name": "Азербайджан: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/az.m3u",
+    "channels": 21,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "AX",
+  "name": "Аландские о-ва",
+  "lists": [
+   {
+    "name": "Аландские о-ва: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ax.m3u",
+    "channels": 1
+   }
+  ]
+ },
+ {
+  "code": "AL",
+  "name": "Албания",
+  "lists": [
+   {
+    "name": "Албания: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/al.m3u",
+    "channels": 25
+   },
+   {
+    "name": "Албания: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/al.m3u",
+    "channels": 24,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "DZ",
+  "name": "Алжир",
+  "lists": [
+   {
+    "name": "Алжир: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/dz.m3u",
+    "channels": 18
+   },
+   {
+    "name": "Алжир: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/dz.m3u",
+    "channels": 16,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "AO",
+  "name": "Ангола",
+  "lists": [
+   {
+    "name": "Ангола: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ao.m3u",
+    "channels": 3
+   },
+   {
+    "name": "Ангола: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ao.m3u",
+    "channels": 3,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "AD",
+  "name": "Андорра",
+  "lists": [
+   {
+    "name": "Андорра: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ad.m3u",
+    "channels": 9
+   },
+   {
+    "name": "Андорра: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ad.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "AG",
+  "name": "Антигуа и Барбуда",
+  "lists": [
+   {
+    "name": "Антигуа и Барбуда: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ag.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Антигуа и Барбуда: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ag.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "AR",
+  "name": "Аргентина",
+  "lists": [
+   {
+    "name": "Аргентина: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ar.m3u",
+    "channels": 213
+   },
+   {
+    "name": "Аргентина: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ar.m3u",
+    "channels": 182,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "AM",
+  "name": "Армения",
+  "lists": [
+   {
+    "name": "Армения: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/am.m3u",
+    "channels": 4
+   },
+   {
+    "name": "Армения: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/am.m3u",
+    "channels": 4,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "AW",
+  "name": "Аруба",
+  "lists": [
+   {
+    "name": "Аруба: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/aw.m3u",
+    "channels": 12
+   },
+   {
+    "name": "Аруба: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/aw.m3u",
+    "channels": 11,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "AF",
+  "name": "Афганистан",
+  "lists": [
+   {
+    "name": "Афганистан: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/af.m3u",
+    "channels": 26
+   },
+   {
+    "name": "Афганистан: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/af.m3u",
+    "channels": 16,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BS",
+  "name": "Багамы",
+  "lists": [
+   {
+    "name": "Багамы: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/bs.m3u",
+    "channels": 4
+   },
+   {
+    "name": "Багамы: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/bs.m3u",
+    "channels": 4,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BD",
+  "name": "Бангладеш",
+  "lists": [
+   {
+    "name": "Бангладеш: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/bd.m3u",
+    "channels": 37
+   },
+   {
+    "name": "Бангладеш: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/bd.m3u",
+    "channels": 27,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BB",
+  "name": "Барбадос",
+  "lists": [
+   {
+    "name": "Барбадос: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/bb.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Барбадос: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/bb.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BH",
+  "name": "Бахрейн",
+  "lists": [
+   {
+    "name": "Бахрейн: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/bh.m3u",
+    "channels": 6
+   },
+   {
+    "name": "Бахрейн: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/bh.m3u",
+    "channels": 5,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BZ",
+  "name": "Белиз",
+  "lists": [
+   {
+    "name": "Белиз: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/bz.m3u",
+    "channels": 2
+   },
+   {
+    "name": "Белиз: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/bz.m3u",
+    "channels": 2,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BE",
+  "name": "Бельгия",
+  "lists": [
+   {
+    "name": "Бельгия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/be.m3u",
+    "channels": 49
+   },
+   {
+    "name": "Бельгия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/be.m3u",
+    "channels": 34,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BJ",
+  "name": "Бенин",
+  "lists": [
+   {
+    "name": "Бенин: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/bj.m3u",
+    "channels": 12
+   },
+   {
+    "name": "Бенин: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/bj.m3u",
+    "channels": 12,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BG",
+  "name": "Болгария",
+  "lists": [
+   {
+    "name": "Болгария: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/bg.m3u",
+    "channels": 90
+   },
+   {
+    "name": "Болгария: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/bg.m3u",
+    "channels": 75,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BO",
+  "name": "Боливия",
+  "lists": [
+   {
+    "name": "Боливия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/bo.m3u",
+    "channels": 127
+   },
+   {
+    "name": "Боливия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/bo.m3u",
+    "channels": 83,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BQ",
+  "name": "Бонэйр, Синт-Эстатиус и Саба",
+  "lists": [
+   {
+    "name": "Бонэйр, Синт-Эстатиус и Саба: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/bq.m3u",
+    "channels": 6
+   },
+   {
+    "name": "Бонэйр, Синт-Эстатиус и Саба: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/bq.m3u",
+    "channels": 6,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BA",
+  "name": "Босния и Герцеговина",
+  "lists": [
+   {
+    "name": "Босния и Герцеговина: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ba.m3u",
+    "channels": 19
+   },
+   {
+    "name": "Босния и Герцеговина: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ba.m3u",
+    "channels": 16,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BR",
+  "name": "Бразилия",
+  "lists": [
+   {
+    "name": "Бразилия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/br.m3u",
+    "channels": 410
+   },
+   {
+    "name": "Бразилия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/br.m3u",
+    "channels": 277,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BN",
+  "name": "Бруней",
+  "lists": [
+   {
+    "name": "Бруней: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/bn.m3u",
+    "channels": 2
+   },
+   {
+    "name": "Бруней: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/bn.m3u",
+    "channels": 2,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BF",
+  "name": "Буркина-Фасо",
+  "lists": [
+   {
+    "name": "Буркина-Фасо: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/bf.m3u",
+    "channels": 6
+   },
+   {
+    "name": "Буркина-Фасо: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/bf.m3u",
+    "channels": 6,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "BI",
+  "name": "Бурунди",
+  "lists": [
+   {
+    "name": "Бурунди: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/bi.m3u",
+    "channels": 3
+   },
+   {
+    "name": "Бурунди: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/bi.m3u",
+    "channels": 3,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "VA",
+  "name": "Ватикан",
+  "lists": [
+   {
+    "name": "Ватикан: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/va.m3u",
+    "channels": 4
+   },
+   {
+    "name": "Ватикан: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/va.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "UK",
+  "name": "Великобритания",
+  "lists": [
+   {
+    "name": "Великобритания: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/uk.m3u",
+    "channels": 274
+   }
+  ]
+ },
+ {
+  "code": "HU",
+  "name": "Венгрия",
+  "lists": [
+   {
+    "name": "Венгрия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/hu.m3u",
+    "channels": 165
+   },
+   {
+    "name": "Венгрия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/hu.m3u",
+    "channels": 154,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "VE",
+  "name": "Венесуэла",
+  "lists": [
+   {
+    "name": "Венесуэла: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ve.m3u",
+    "channels": 115
+   },
+   {
+    "name": "Венесуэла: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ve.m3u",
+    "channels": 83,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "VG",
+  "name": "Виргинские о-ва (Великобритания)",
+  "lists": [
+   {
+    "name": "Виргинские о-ва (Великобритания): iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/vg.m3u",
+    "channels": 2
+   },
+   {
+    "name": "Виргинские о-ва (Великобритания): IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/vg.m3u",
+    "channels": 2,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "VN",
+  "name": "Вьетнам",
+  "lists": [
+   {
+    "name": "Вьетнам: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/vn.m3u",
+    "channels": 114
+   },
+   {
+    "name": "Вьетнам: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/vn.m3u",
+    "channels": 102,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "HT",
+  "name": "Гаити",
+  "lists": [
+   {
+    "name": "Гаити: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ht.m3u",
+    "channels": 27
+   },
+   {
+    "name": "Гаити: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ht.m3u",
+    "channels": 13,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "GY",
+  "name": "Гайана",
+  "lists": [
+   {
+    "name": "Гайана: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/gy.m3u",
+    "channels": 7
+   },
+   {
+    "name": "Гайана: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/gy.m3u",
+    "channels": 4,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "GM",
+  "name": "Гамбия",
+  "lists": [
+   {
+    "name": "Гамбия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/gm.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Гамбия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/gm.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "GH",
+  "name": "Гана",
+  "lists": [
+   {
+    "name": "Гана: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/gh.m3u",
+    "channels": 13
+   },
+   {
+    "name": "Гана: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/gh.m3u",
+    "channels": 12,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "GP",
+  "name": "Гваделупа",
+  "lists": [
+   {
+    "name": "Гваделупа: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/gp.m3u",
+    "channels": 5
+   },
+   {
+    "name": "Гваделупа: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/gp.m3u",
+    "channels": 5,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "GT",
+  "name": "Гватемала",
+  "lists": [
+   {
+    "name": "Гватемала: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/gt.m3u",
+    "channels": 67
+   },
+   {
+    "name": "Гватемала: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/gt.m3u",
+    "channels": 66,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "GN",
+  "name": "Гвинея",
+  "lists": [
+   {
+    "name": "Гвинея: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/gn.m3u",
+    "channels": 10
+   },
+   {
+    "name": "Гвинея: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/gn.m3u",
+    "channels": 10,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "DE",
+  "name": "Германия",
+  "lists": [
+   {
+    "name": "Германия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/de.m3u",
+    "channels": 282
+   },
+   {
+    "name": "Германия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/de.m3u",
+    "channels": 360,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "GG",
+  "name": "Гернси",
+  "lists": [
+   {
+    "name": "Гернси: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/gg.m3u",
+    "channels": 1
+   }
+  ]
+ },
+ {
+  "code": "HN",
+  "name": "Гондурас",
+  "lists": [
+   {
+    "name": "Гондурас: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/hn.m3u",
+    "channels": 82
+   },
+   {
+    "name": "Гондурас: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/hn.m3u",
+    "channels": 82,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "HK",
+  "name": "Гонконг (САР)",
+  "lists": [
+   {
+    "name": "Гонконг (САР): iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/hk.m3u",
+    "channels": 18
+   },
+   {
+    "name": "Гонконг (САР): IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/hk.m3u",
+    "channels": 21,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "GL",
+  "name": "Гренландия",
+  "lists": [
+   {
+    "name": "Гренландия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/gl.m3u",
+    "channels": 1
+   }
+  ]
+ },
+ {
+  "code": "GR",
+  "name": "Греция",
+  "lists": [
+   {
+    "name": "Греция: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/gr.m3u",
+    "channels": 77
+   },
+   {
+    "name": "Греция: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/gr.m3u",
+    "channels": 74,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "GE",
+  "name": "Грузия",
+  "lists": [
+   {
+    "name": "Грузия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ge.m3u",
+    "channels": 17
+   },
+   {
+    "name": "Грузия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ge.m3u",
+    "channels": 15,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "GU",
+  "name": "Гуам",
+  "lists": [
+   {
+    "name": "Гуам: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/gu.m3u",
+    "channels": 3
+   },
+   {
+    "name": "Гуам: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/gu.m3u",
+    "channels": 2,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "DK",
+  "name": "Дания",
+  "lists": [
+   {
+    "name": "Дания: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/dk.m3u",
+    "channels": 112
+   },
+   {
+    "name": "Дания: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/dk.m3u",
+    "channels": 11,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "DO",
+  "name": "Доминиканская Республика",
+  "lists": [
+   {
+    "name": "Доминиканская Республика: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/do.m3u",
+    "channels": 254
+   },
+   {
+    "name": "Доминиканская Республика: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/do.m3u",
+    "channels": 236,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "EG",
+  "name": "Египет",
+  "lists": [
+   {
+    "name": "Египет: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/eg.m3u",
+    "channels": 33
+   },
+   {
+    "name": "Египет: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/eg.m3u",
+    "channels": 28,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "EH",
+  "name": "Западная Сахара",
+  "lists": [
+   {
+    "name": "Западная Сахара: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/eh.m3u",
+    "channels": 2
+   },
+   {
+    "name": "Западная Сахара: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/eh.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "ZW",
+  "name": "Зимбабве",
+  "lists": [
+   {
+    "name": "Зимбабве: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/zw.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Зимбабве: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/zw.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "IL",
+  "name": "Израиль",
+  "lists": [
+   {
+    "name": "Израиль: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/il.m3u",
+    "channels": 76
+   },
+   {
+    "name": "Израиль: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/il.m3u",
+    "channels": 75,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "IN",
+  "name": "Индия",
+  "lists": [
+   {
+    "name": "Индия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/in.m3u",
+    "channels": 823
+   },
+   {
+    "name": "Индия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/in.m3u",
+    "channels": 782,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "ID",
+  "name": "Индонезия",
+  "lists": [
+   {
+    "name": "Индонезия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/id.m3u",
+    "channels": 177
+   },
+   {
+    "name": "Индонезия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/id.m3u",
+    "channels": 131,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "JO",
+  "name": "Иордания",
+  "lists": [
+   {
+    "name": "Иордания: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/jo.m3u",
+    "channels": 21
+   },
+   {
+    "name": "Иордания: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/jo.m3u",
+    "channels": 20,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "IQ",
+  "name": "Ирак",
+  "lists": [
+   {
+    "name": "Ирак: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/iq.m3u",
+    "channels": 58
+   },
+   {
+    "name": "Ирак: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/iq.m3u",
+    "channels": 57,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "IR",
+  "name": "Иран",
+  "lists": [
+   {
+    "name": "Иран: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ir.m3u",
+    "channels": 157
+   },
+   {
+    "name": "Иран: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ir.m3u",
+    "channels": 117,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "IE",
+  "name": "Ирландия",
+  "lists": [
+   {
+    "name": "Ирландия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ie.m3u",
+    "channels": 59
+   },
+   {
+    "name": "Ирландия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ie.m3u",
+    "channels": 14,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "IS",
+  "name": "Исландия",
+  "lists": [
+   {
+    "name": "Исландия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/is.m3u",
+    "channels": 5
+   },
+   {
+    "name": "Исландия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/is.m3u",
+    "channels": 4,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "ES",
+  "name": "Испания",
+  "lists": [
+   {
+    "name": "Испания: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/es.m3u",
+    "channels": 340
+   },
+   {
+    "name": "Испания: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/es.m3u",
+    "channels": 273,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "IT",
+  "name": "Италия",
+  "lists": [
+   {
+    "name": "Италия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/it.m3u",
+    "channels": 381
+   },
+   {
+    "name": "Италия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/it.m3u",
+    "channels": 316,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "YE",
+  "name": "Йемен",
+  "lists": [
+   {
+    "name": "Йемен: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ye.m3u",
+    "channels": 8
+   },
+   {
+    "name": "Йемен: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ye.m3u",
+    "channels": 8,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "KP",
+  "name": "КНДР",
+  "lists": [
+   {
+    "name": "КНДР: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/kp.m3u",
+    "channels": 4
+   },
+   {
+    "name": "КНДР: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/kp.m3u",
+    "channels": 3,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CV",
+  "name": "Кабо-Верде",
+  "lists": [
+   {
+    "name": "Кабо-Верде: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/cv.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Кабо-Верде: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/cv.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "KH",
+  "name": "Камбоджа",
+  "lists": [
+   {
+    "name": "Камбоджа: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/kh.m3u",
+    "channels": 26
+   },
+   {
+    "name": "Камбоджа: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/kh.m3u",
+    "channels": 25,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CM",
+  "name": "Камерун",
+  "lists": [
+   {
+    "name": "Камерун: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/cm.m3u",
+    "channels": 19
+   },
+   {
+    "name": "Камерун: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/cm.m3u",
+    "channels": 19,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CA",
+  "name": "Канада",
+  "lists": [
+   {
+    "name": "Канада: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ca.m3u",
+    "channels": 269
+   },
+   {
+    "name": "Канада: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ca.m3u",
+    "channels": 126,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "QA",
+  "name": "Катар",
+  "lists": [
+   {
+    "name": "Катар: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/qa.m3u",
+    "channels": 44
+   },
+   {
+    "name": "Катар: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/qa.m3u",
+    "channels": 62,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "KE",
+  "name": "Кения",
+  "lists": [
+   {
+    "name": "Кения: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ke.m3u",
+    "channels": 41
+   },
+   {
+    "name": "Кения: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ke.m3u",
+    "channels": 41,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CY",
+  "name": "Кипр",
+  "lists": [
+   {
+    "name": "Кипр: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/cy.m3u",
+    "channels": 21
+   },
+   {
+    "name": "Кипр: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/cy.m3u",
+    "channels": 18,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "KG",
+  "name": "Киргизия",
+  "lists": [
+   {
+    "name": "Киргизия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/kg.m3u",
+    "channels": 8
+   },
+   {
+    "name": "Киргизия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/kg.m3u",
+    "channels": 12,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CN",
+  "name": "Китай",
+  "lists": [
+   {
+    "name": "Китай: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/cn.m3u",
+    "channels": 164
+   },
+   {
+    "name": "Китай: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/cn.m3u",
+    "channels": 172,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CO",
+  "name": "Колумбия",
+  "lists": [
+   {
+    "name": "Колумбия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/co.m3u",
+    "channels": 173
+   },
+   {
+    "name": "Колумбия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/co.m3u",
+    "channels": 134,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "KM",
+  "name": "Коморы",
+  "lists": [
+   {
+    "name": "Коморы: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/km.m3u",
+    "channels": 1
+   }
+  ]
+ },
+ {
+  "code": "CG",
+  "name": "Конго - Браззавиль",
+  "lists": [
+   {
+    "name": "Конго - Браззавиль: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/cg.m3u",
+    "channels": 5
+   },
+   {
+    "name": "Конго - Браззавиль: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/cg.m3u",
+    "channels": 5,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CD",
+  "name": "Конго - Киншаса",
+  "lists": [
+   {
+    "name": "Конго - Киншаса: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/cd.m3u",
+    "channels": 18
+   },
+   {
+    "name": "Конго - Киншаса: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/cd.m3u",
+    "channels": 18,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "XK",
+  "name": "Косово",
+  "lists": [
+   {
+    "name": "Косово: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/xk.m3u",
+    "channels": 13
+   },
+   {
+    "name": "Косово: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/xk.m3u",
+    "channels": 13,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CR",
+  "name": "Коста-Рика",
+  "lists": [
+   {
+    "name": "Коста-Рика: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/cr.m3u",
+    "channels": 66
+   },
+   {
+    "name": "Коста-Рика: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/cr.m3u",
+    "channels": 66,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CI",
+  "name": "Кот-д’Ивуар",
+  "lists": [
+   {
+    "name": "Кот-д’Ивуар: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ci.m3u",
+    "channels": 20
+   },
+   {
+    "name": "Кот-д’Ивуар: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ci.m3u",
+    "channels": 19,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CU",
+  "name": "Куба",
+  "lists": [
+   {
+    "name": "Куба: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/cu.m3u",
+    "channels": 5
+   },
+   {
+    "name": "Куба: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/cu.m3u",
+    "channels": 4,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "KW",
+  "name": "Кувейт",
+  "lists": [
+   {
+    "name": "Кувейт: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/kw.m3u",
+    "channels": 15
+   },
+   {
+    "name": "Кувейт: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/kw.m3u",
+    "channels": 14,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CW",
+  "name": "Кюрасао",
+  "lists": [
+   {
+    "name": "Кюрасао: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/cw.m3u",
+    "channels": 6
+   },
+   {
+    "name": "Кюрасао: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/cw.m3u",
+    "channels": 5,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "LA",
+  "name": "Лаос",
+  "lists": [
+   {
+    "name": "Лаос: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/la.m3u",
+    "channels": 11
+   },
+   {
+    "name": "Лаос: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/la.m3u",
+    "channels": 9,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "LV",
+  "name": "Латвия",
+  "lists": [
+   {
+    "name": "Латвия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/lv.m3u",
+    "channels": 21
+   },
+   {
+    "name": "Латвия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/lv.m3u",
+    "channels": 11,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "LB",
+  "name": "Ливан",
+  "lists": [
+   {
+    "name": "Ливан: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/lb.m3u",
+    "channels": 31
+   },
+   {
+    "name": "Ливан: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/lb.m3u",
+    "channels": 31,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "LY",
+  "name": "Ливия",
+  "lists": [
+   {
+    "name": "Ливия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ly.m3u",
+    "channels": 6
+   },
+   {
+    "name": "Ливия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ly.m3u",
+    "channels": 4,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "LT",
+  "name": "Литва",
+  "lists": [
+   {
+    "name": "Литва: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/lt.m3u",
+    "channels": 21
+   },
+   {
+    "name": "Литва: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/lt.m3u",
+    "channels": 13,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "LI",
+  "name": "Лихтенштейн",
+  "lists": [
+   {
+    "name": "Лихтенштейн: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/li.m3u",
+    "channels": 4
+   }
+  ]
+ },
+ {
+  "code": "LU",
+  "name": "Люксембург",
+  "lists": [
+   {
+    "name": "Люксембург: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/lu.m3u",
+    "channels": 19
+   },
+   {
+    "name": "Люксембург: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/lu.m3u",
+    "channels": 12,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MU",
+  "name": "Маврикий",
+  "lists": [
+   {
+    "name": "Маврикий: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mu.m3u",
+    "channels": 2
+   }
+  ]
+ },
+ {
+  "code": "MR",
+  "name": "Мавритания",
+  "lists": [
+   {
+    "name": "Мавритания: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mr.m3u",
+    "channels": 2
+   },
+   {
+    "name": "Мавритания: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/mr.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MG",
+  "name": "Мадагаскар",
+  "lists": [
+   {
+    "name": "Мадагаскар: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mg.m3u",
+    "channels": 1
+   }
+  ]
+ },
+ {
+  "code": "MO",
+  "name": "Макао (САР)",
+  "lists": [
+   {
+    "name": "Макао (САР): iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mo.m3u",
+    "channels": 7
+   },
+   {
+    "name": "Макао (САР): IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/mo.m3u",
+    "channels": 7,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MW",
+  "name": "Малави",
+  "lists": [
+   {
+    "name": "Малави: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mw.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Малави: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/mw.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MY",
+  "name": "Малайзия",
+  "lists": [
+   {
+    "name": "Малайзия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/my.m3u",
+    "channels": 6
+   },
+   {
+    "name": "Малайзия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/my.m3u",
+    "channels": 7,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "ML",
+  "name": "Мали",
+  "lists": [
+   {
+    "name": "Мали: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ml.m3u",
+    "channels": 5
+   },
+   {
+    "name": "Мали: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ml.m3u",
+    "channels": 4,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MV",
+  "name": "Мальдивы",
+  "lists": [
+   {
+    "name": "Мальдивы: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mv.m3u",
+    "channels": 11
+   },
+   {
+    "name": "Мальдивы: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/mv.m3u",
+    "channels": 10,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MT",
+  "name": "Мальта",
+  "lists": [
+   {
+    "name": "Мальта: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mt.m3u",
+    "channels": 7
+   },
+   {
+    "name": "Мальта: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/mt.m3u",
+    "channels": 7,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MA",
+  "name": "Марокко",
+  "lists": [
+   {
+    "name": "Марокко: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ma.m3u",
+    "channels": 17
+   },
+   {
+    "name": "Марокко: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ma.m3u",
+    "channels": 14,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MQ",
+  "name": "Мартиника",
+  "lists": [
+   {
+    "name": "Мартиника: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mq.m3u",
+    "channels": 6
+   },
+   {
+    "name": "Мартиника: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/mq.m3u",
+    "channels": 6,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MX",
+  "name": "Мексика",
+  "lists": [
+   {
+    "name": "Мексика: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mx.m3u",
+    "channels": 183
+   },
+   {
+    "name": "Мексика: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/mx.m3u",
+    "channels": 176,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MZ",
+  "name": "Мозамбик",
+  "lists": [
+   {
+    "name": "Мозамбик: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mz.m3u",
+    "channels": 7
+   },
+   {
+    "name": "Мозамбик: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/mz.m3u",
+    "channels": 8,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MD",
+  "name": "Молдова",
+  "lists": [
+   {
+    "name": "Молдова: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/md.m3u",
+    "channels": 30
+   },
+   {
+    "name": "Молдова: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/md.m3u",
+    "channels": 22,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MC",
+  "name": "Монако",
+  "lists": [
+   {
+    "name": "Монако: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mc.m3u",
+    "channels": 7
+   },
+   {
+    "name": "Монако: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/mc.m3u",
+    "channels": 3,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MN",
+  "name": "Монголия",
+  "lists": [
+   {
+    "name": "Монголия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mn.m3u",
+    "channels": 38
+   },
+   {
+    "name": "Монголия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/mn.m3u",
+    "channels": 37,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MM",
+  "name": "Мьянма (Бирма)",
+  "lists": [
+   {
+    "name": "Мьянма (Бирма): iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mm.m3u",
+    "channels": 18
+   },
+   {
+    "name": "Мьянма (Бирма): IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/mm.m3u",
+    "channels": 19,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "NA",
+  "name": "Намибия",
+  "lists": [
+   {
+    "name": "Намибия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/na.m3u",
+    "channels": 2
+   },
+   {
+    "name": "Намибия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/na.m3u",
+    "channels": 2,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "NP",
+  "name": "Непал",
+  "lists": [
+   {
+    "name": "Непал: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/np.m3u",
+    "channels": 19
+   },
+   {
+    "name": "Непал: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/np.m3u",
+    "channels": 9,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "NE",
+  "name": "Нигер",
+  "lists": [
+   {
+    "name": "Нигер: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ne.m3u",
+    "channels": 6
+   },
+   {
+    "name": "Нигер: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ne.m3u",
+    "channels": 4,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "NG",
+  "name": "Нигерия",
+  "lists": [
+   {
+    "name": "Нигерия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ng.m3u",
+    "channels": 58
+   },
+   {
+    "name": "Нигерия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ng.m3u",
+    "channels": 57,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "NL",
+  "name": "Нидерланды",
+  "lists": [
+   {
+    "name": "Нидерланды: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/nl.m3u",
+    "channels": 160
+   },
+   {
+    "name": "Нидерланды: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/nl.m3u",
+    "channels": 166,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "NI",
+  "name": "Никарагуа",
+  "lists": [
+   {
+    "name": "Никарагуа: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ni.m3u",
+    "channels": 20
+   },
+   {
+    "name": "Никарагуа: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ni.m3u",
+    "channels": 19,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "NZ",
+  "name": "Новая Зеландия",
+  "lists": [
+   {
+    "name": "Новая Зеландия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/nz.m3u",
+    "channels": 28
+   },
+   {
+    "name": "Новая Зеландия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/nz.m3u",
+    "channels": 11,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "NC",
+  "name": "Новая Каледония",
+  "lists": [
+   {
+    "name": "Новая Каледония: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/nc.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Новая Каледония: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/nc.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "NO",
+  "name": "Норвегия",
+  "lists": [
+   {
+    "name": "Норвегия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/no.m3u",
+    "channels": 88
+   },
+   {
+    "name": "Норвегия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/no.m3u",
+    "channels": 13,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "AE",
+  "name": "ОАЭ",
+  "lists": [
+   {
+    "name": "ОАЭ: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ae.m3u",
+    "channels": 39
+   },
+   {
+    "name": "ОАЭ: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ae.m3u",
+    "channels": 64,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "OM",
+  "name": "Оман",
+  "lists": [
+   {
+    "name": "Оман: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/om.m3u",
+    "channels": 6
+   },
+   {
+    "name": "Оман: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/om.m3u",
+    "channels": 5,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "PK",
+  "name": "Пакистан",
+  "lists": [
+   {
+    "name": "Пакистан: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/pk.m3u",
+    "channels": 105
+   },
+   {
+    "name": "Пакистан: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/pk.m3u",
+    "channels": 92,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "PS",
+  "name": "Палестинские территории",
+  "lists": [
+   {
+    "name": "Палестинские территории: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ps.m3u",
+    "channels": 21
+   },
+   {
+    "name": "Палестинские территории: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ps.m3u",
+    "channels": 21,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "PA",
+  "name": "Панама",
+  "lists": [
+   {
+    "name": "Панама: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/pa.m3u",
+    "channels": 29
+   },
+   {
+    "name": "Панама: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/pa.m3u",
+    "channels": 23,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "PG",
+  "name": "Папуа — Новая Гвинея",
+  "lists": [
+   {
+    "name": "Папуа — Новая Гвинея: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/pg.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Папуа — Новая Гвинея: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/pg.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "PY",
+  "name": "Парагвай",
+  "lists": [
+   {
+    "name": "Парагвай: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/py.m3u",
+    "channels": 106
+   },
+   {
+    "name": "Парагвай: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/py.m3u",
+    "channels": 68,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "PE",
+  "name": "Перу",
+  "lists": [
+   {
+    "name": "Перу: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/pe.m3u",
+    "channels": 225
+   },
+   {
+    "name": "Перу: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/pe.m3u",
+    "channels": 183,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "PL",
+  "name": "Польша",
+  "lists": [
+   {
+    "name": "Польша: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/pl.m3u",
+    "channels": 136
+   },
+   {
+    "name": "Польша: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/pl.m3u",
+    "channels": 121,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "PT",
+  "name": "Португалия",
+  "lists": [
+   {
+    "name": "Португалия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/pt.m3u",
+    "channels": 67
+   },
+   {
+    "name": "Португалия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/pt.m3u",
+    "channels": 57,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "PR",
+  "name": "Пуэрто-Рико",
+  "lists": [
+   {
+    "name": "Пуэрто-Рико: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/pr.m3u",
+    "channels": 27
+   },
+   {
+    "name": "Пуэрто-Рико: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/pr.m3u",
+    "channels": 26,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "KR",
+  "name": "Республика Корея",
+  "lists": [
+   {
+    "name": "Республика Корея: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/kr.m3u",
+    "channels": 73
+   },
+   {
+    "name": "Республика Корея: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/kr.m3u",
+    "channels": 73,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "RE",
+  "name": "Реюньон",
+  "lists": [
+   {
+    "name": "Реюньон: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/re.m3u",
+    "channels": 1
+   }
+  ]
+ },
+ {
+  "code": "RW",
+  "name": "Руанда",
+  "lists": [
+   {
+    "name": "Руанда: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/rw.m3u",
+    "channels": 8
+   },
+   {
+    "name": "Руанда: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/rw.m3u",
+    "channels": 7,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "RO",
+  "name": "Румыния",
+  "lists": [
+   {
+    "name": "Румыния: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ro.m3u",
+    "channels": 250
+   },
+   {
+    "name": "Румыния: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ro.m3u",
+    "channels": 206,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SV",
+  "name": "Сальвадор",
+  "lists": [
+   {
+    "name": "Сальвадор: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/sv.m3u",
+    "channels": 36
+   },
+   {
+    "name": "Сальвадор: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/sv.m3u",
+    "channels": 35,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "WS",
+  "name": "Самоа",
+  "lists": [
+   {
+    "name": "Самоа: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ws.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Самоа: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ws.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SM",
+  "name": "Сан-Марино",
+  "lists": [
+   {
+    "name": "Сан-Марино: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/sm.m3u",
+    "channels": 4
+   },
+   {
+    "name": "Сан-Марино: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/sm.m3u",
+    "channels": 2,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SA",
+  "name": "Саудовская Аравия",
+  "lists": [
+   {
+    "name": "Саудовская Аравия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/sa.m3u",
+    "channels": 60
+   },
+   {
+    "name": "Саудовская Аравия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/sa.m3u",
+    "channels": 62,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "MK",
+  "name": "Северная Македония",
+  "lists": [
+   {
+    "name": "Северная Македония: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/mk.m3u",
+    "channels": 31
+   },
+   {
+    "name": "Северная Македония: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/mk.m3u",
+    "channels": 29,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SN",
+  "name": "Сенегал",
+  "lists": [
+   {
+    "name": "Сенегал: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/sn.m3u",
+    "channels": 16
+   },
+   {
+    "name": "Сенегал: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/sn.m3u",
+    "channels": 15,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "VC",
+  "name": "Сент-Винсент и Гренадины",
+  "lists": [
+   {
+    "name": "Сент-Винсент и Гренадины: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/vc.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Сент-Винсент и Гренадины: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/vc.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "KN",
+  "name": "Сент-Китс и Невис",
+  "lists": [
+   {
+    "name": "Сент-Китс и Невис: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/kn.m3u",
+    "channels": 3
+   },
+   {
+    "name": "Сент-Китс и Невис: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/kn.m3u",
+    "channels": 3,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "LC",
+  "name": "Сент-Люсия",
+  "lists": [
+   {
+    "name": "Сент-Люсия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/lc.m3u",
+    "channels": 2
+   },
+   {
+    "name": "Сент-Люсия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/lc.m3u",
+    "channels": 2,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "RS",
+  "name": "Сербия",
+  "lists": [
+   {
+    "name": "Сербия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/rs.m3u",
+    "channels": 39
+   },
+   {
+    "name": "Сербия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/rs.m3u",
+    "channels": 35,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SG",
+  "name": "Сингапур",
+  "lists": [
+   {
+    "name": "Сингапур: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/sg.m3u",
+    "channels": 11
+   },
+   {
+    "name": "Сингапур: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/sg.m3u",
+    "channels": 24,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SX",
+  "name": "Синт-Мартен",
+  "lists": [
+   {
+    "name": "Синт-Мартен: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/sx.m3u",
+    "channels": 6
+   },
+   {
+    "name": "Синт-Мартен: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/sx.m3u",
+    "channels": 6,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SY",
+  "name": "Сирия",
+  "lists": [
+   {
+    "name": "Сирия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/sy.m3u",
+    "channels": 12
+   },
+   {
+    "name": "Сирия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/sy.m3u",
+    "channels": 11,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SK",
+  "name": "Словакия",
+  "lists": [
+   {
+    "name": "Словакия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/sk.m3u",
+    "channels": 97
+   },
+   {
+    "name": "Словакия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/sk.m3u",
+    "channels": 63,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SI",
+  "name": "Словения",
+  "lists": [
+   {
+    "name": "Словения: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/si.m3u",
+    "channels": 18
+   },
+   {
+    "name": "Словения: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/si.m3u",
+    "channels": 11,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SO",
+  "name": "Сомали",
+  "lists": [
+   {
+    "name": "Сомали: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/so.m3u",
+    "channels": 8
+   },
+   {
+    "name": "Сомали: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/so.m3u",
+    "channels": 8,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SD",
+  "name": "Судан",
+  "lists": [
+   {
+    "name": "Судан: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/sd.m3u",
+    "channels": 5
+   },
+   {
+    "name": "Судан: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/sd.m3u",
+    "channels": 5,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SR",
+  "name": "Суринам",
+  "lists": [
+   {
+    "name": "Суринам: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/sr.m3u",
+    "channels": 2
+   },
+   {
+    "name": "Суринам: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/sr.m3u",
+    "channels": 2,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SL",
+  "name": "Сьерра-Леоне",
+  "lists": [
+   {
+    "name": "Сьерра-Леоне: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/sl.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Сьерра-Леоне: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/sl.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "TJ",
+  "name": "Таджикистан",
+  "lists": [
+   {
+    "name": "Таджикистан: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/tj.m3u",
+    "channels": 14
+   },
+   {
+    "name": "Таджикистан: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/tj.m3u",
+    "channels": 14,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "TH",
+  "name": "Таиланд",
+  "lists": [
+   {
+    "name": "Таиланд: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/th.m3u",
+    "channels": 73
+   },
+   {
+    "name": "Таиланд: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/th.m3u",
+    "channels": 70,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "TW",
+  "name": "Тайвань",
+  "lists": [
+   {
+    "name": "Тайвань: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/tw.m3u",
+    "channels": 32
+   },
+   {
+    "name": "Тайвань: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/tw.m3u",
+    "channels": 29,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "TZ",
+  "name": "Танзания",
+  "lists": [
+   {
+    "name": "Танзания: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/tz.m3u",
+    "channels": 8
+   },
+   {
+    "name": "Танзания: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/tz.m3u",
+    "channels": 7,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "TG",
+  "name": "Того",
+  "lists": [
+   {
+    "name": "Того: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/tg.m3u",
+    "channels": 11
+   },
+   {
+    "name": "Того: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/tg.m3u",
+    "channels": 11,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "TT",
+  "name": "Тринидад и Тобаго",
+  "lists": [
+   {
+    "name": "Тринидад и Тобаго: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/tt.m3u",
+    "channels": 8
+   },
+   {
+    "name": "Тринидад и Тобаго: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/tt.m3u",
+    "channels": 8,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "TN",
+  "name": "Тунис",
+  "lists": [
+   {
+    "name": "Тунис: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/tn.m3u",
+    "channels": 9
+   },
+   {
+    "name": "Тунис: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/tn.m3u",
+    "channels": 9,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "TM",
+  "name": "Туркменистан",
+  "lists": [
+   {
+    "name": "Туркменистан: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/tm.m3u",
+    "channels": 8
+   },
+   {
+    "name": "Туркменистан: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/tm.m3u",
+    "channels": 8,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "TR",
+  "name": "Турция",
+  "lists": [
+   {
+    "name": "Турция: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/tr.m3u",
+    "channels": 172
+   },
+   {
+    "name": "Турция: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/tr.m3u",
+    "channels": 167,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "UG",
+  "name": "Уганда",
+  "lists": [
+   {
+    "name": "Уганда: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ug.m3u",
+    "channels": 27
+   },
+   {
+    "name": "Уганда: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ug.m3u",
+    "channels": 27,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "UZ",
+  "name": "Узбекистан",
+  "lists": [
+   {
+    "name": "Узбекистан: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/uz.m3u",
+    "channels": 8
+   },
+   {
+    "name": "Узбекистан: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/uz.m3u",
+    "channels": 8,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "UY",
+  "name": "Уругвай",
+  "lists": [
+   {
+    "name": "Уругвай: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/uy.m3u",
+    "channels": 52
+   },
+   {
+    "name": "Уругвай: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/uy.m3u",
+    "channels": 12,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "FO",
+  "name": "Фарерские о-ва",
+  "lists": [
+   {
+    "name": "Фарерские о-ва: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/fo.m3u",
+    "channels": 1
+   }
+  ]
+ },
+ {
+  "code": "FJ",
+  "name": "Фиджи",
+  "lists": [
+   {
+    "name": "Фиджи: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/fj.m3u",
+    "channels": 1
+   }
+  ]
+ },
+ {
+  "code": "PH",
+  "name": "Филиппины",
+  "lists": [
+   {
+    "name": "Филиппины: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ph.m3u",
+    "channels": 18
+   },
+   {
+    "name": "Филиппины: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ph.m3u",
+    "channels": 14,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "FI",
+  "name": "Финляндия",
+  "lists": [
+   {
+    "name": "Финляндия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/fi.m3u",
+    "channels": 24
+   },
+   {
+    "name": "Финляндия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/fi.m3u",
+    "channels": 23,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "FR",
+  "name": "Франция",
+  "lists": [
+   {
+    "name": "Франция: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/fr.m3u",
+    "channels": 246
+   },
+   {
+    "name": "Франция: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/fr.m3u",
+    "channels": 224,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "GF",
+  "name": "Французская Гвиана",
+  "lists": [
+   {
+    "name": "Французская Гвиана: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/gf.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Французская Гвиана: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/gf.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "PF",
+  "name": "Французская Полинезия",
+  "lists": [
+   {
+    "name": "Французская Полинезия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/pf.m3u",
+    "channels": 1
+   }
+  ]
+ },
+ {
+  "code": "HR",
+  "name": "Хорватия",
+  "lists": [
+   {
+    "name": "Хорватия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/hr.m3u",
+    "channels": 29
+   },
+   {
+    "name": "Хорватия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/hr.m3u",
+    "channels": 24,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "TD",
+  "name": "Чад",
+  "lists": [
+   {
+    "name": "Чад: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/td.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Чад: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/td.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "ME",
+  "name": "Черногория",
+  "lists": [
+   {
+    "name": "Черногория: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/me.m3u",
+    "channels": 7
+   },
+   {
+    "name": "Черногория: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/me.m3u",
+    "channels": 7,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CZ",
+  "name": "Чехия",
+  "lists": [
+   {
+    "name": "Чехия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/cz.m3u",
+    "channels": 110
+   },
+   {
+    "name": "Чехия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/cz.m3u",
+    "channels": 85,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CL",
+  "name": "Чили",
+  "lists": [
+   {
+    "name": "Чили: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/cl.m3u",
+    "channels": 226
+   },
+   {
+    "name": "Чили: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/cl.m3u",
+    "channels": 203,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "CH",
+  "name": "Швейцария",
+  "lists": [
+   {
+    "name": "Швейцария: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ch.m3u",
+    "channels": 123
+   },
+   {
+    "name": "Швейцария: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ch.m3u",
+    "channels": 34,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SE",
+  "name": "Швеция",
+  "lists": [
+   {
+    "name": "Швеция: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/se.m3u",
+    "channels": 131
+   },
+   {
+    "name": "Швеция: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/se.m3u",
+    "channels": 175,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "LK",
+  "name": "Шри-Ланка",
+  "lists": [
+   {
+    "name": "Шри-Ланка: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/lk.m3u",
+    "channels": 22
+   },
+   {
+    "name": "Шри-Ланка: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/lk.m3u",
+    "channels": 21,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "EC",
+  "name": "Эквадор",
+  "lists": [
+   {
+    "name": "Эквадор: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ec.m3u",
+    "channels": 125
+   },
+   {
+    "name": "Эквадор: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ec.m3u",
+    "channels": 83,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "GQ",
+  "name": "Экваториальная Гвинея",
+  "lists": [
+   {
+    "name": "Экваториальная Гвинея: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/gq.m3u",
+    "channels": 2
+   },
+   {
+    "name": "Экваториальная Гвинея: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/gq.m3u",
+    "channels": 3,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "ER",
+  "name": "Эритрея",
+  "lists": [
+   {
+    "name": "Эритрея: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/er.m3u",
+    "channels": 2
+   },
+   {
+    "name": "Эритрея: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/er.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "EE",
+  "name": "Эстония",
+  "lists": [
+   {
+    "name": "Эстония: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ee.m3u",
+    "channels": 24
+   },
+   {
+    "name": "Эстония: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ee.m3u",
+    "channels": 22,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "ET",
+  "name": "Эфиопия",
+  "lists": [
+   {
+    "name": "Эфиопия: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/et.m3u",
+    "channels": 4
+   },
+   {
+    "name": "Эфиопия: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/et.m3u",
+    "channels": 3,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "ZA",
+  "name": "Южно-Африканская Республика",
+  "lists": [
+   {
+    "name": "Южно-Африканская Республика: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/za.m3u",
+    "channels": 23
+   },
+   {
+    "name": "Южно-Африканская Республика: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/za.m3u",
+    "channels": 25,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "SS",
+  "name": "Южный Судан",
+  "lists": [
+   {
+    "name": "Южный Судан: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/ss.m3u",
+    "channels": 1
+   },
+   {
+    "name": "Южный Судан: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/ss.m3u",
+    "channels": 1,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "JM",
+  "name": "Ямайка",
+  "lists": [
+   {
+    "name": "Ямайка: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/jm.m3u",
+    "channels": 8
+   },
+   {
+    "name": "Ямайка: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/jm.m3u",
+    "channels": 8,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "JP",
+  "name": "Япония",
+  "lists": [
+   {
+    "name": "Япония: iptv-org",
+    "url": "https://iptv-org.github.io/iptv/countries/jp.m3u",
+    "channels": 17
+   },
+   {
+    "name": "Япония: IPTV Nexus",
+    "url": "https://dearbulut.github.io/iptv/playlists/country/jp.m3u",
+    "channels": 18,
+    "note": "с телепрограммой, нерабочие ссылки убирают"
+   }
+  ]
+ },
+ {
+  "code": "18+",
+  "name": "18+",
+  "lists": [
+   {
+    "name": "AdultIPTV.net",
+    "url": "https://adultiptv.net/chs.m3u",
+    "channels": 40
+   }
+  ]
+ }
+]

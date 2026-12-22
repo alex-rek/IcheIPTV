@@ -14,7 +14,7 @@ ApplicationWindow {
     color: Theme.background
 
     property bool startFullscreen: false
-    property string view: "channels"   // channels | guide | sources
+    property string view: "channels"   // channels | guide | sources | catalog | settings
     property bool playerOpen: false    // the player covers the window
     property var playing: ({})         // Library.channel() of the current channel
     property string playError: ""
@@ -30,6 +30,29 @@ ApplicationWindow {
     ]
     property int bufferMode: 1
 
+    // How text subtitles look. mpv = options of the player, the rest is for the sample in the settings.
+    readonly property var subtitleColors: [
+        { id: "white", title: qsTr("белый"), color: "#FFFFFF" },
+        { id: "yellow", title: qsTr("жёлтый"), color: "#FFE14D" },
+        { id: "green", title: qsTr("зелёный"), color: "#7CF27C" },
+        { id: "cyan", title: qsTr("голубой"), color: "#7FE0FF" }
+    ]
+    readonly property var subtitleBacks: [
+        { id: "none", title: qsTr("нет, только контур"), color: "#00000000", mpv: { "sub-border-style": "outline-and-shadow", "sub-back-color": "#00000000", "sub-shadow-offset": "0" } },
+        { id: "half", title: qsTr("полупрозрачная"), color: "#90000000", mpv: { "sub-border-style": "background-box", "sub-back-color": "#90000000", "sub-shadow-offset": "6" } },
+        { id: "black", title: qsTr("чёрная"), color: "#FF000000", mpv: { "sub-border-style": "background-box", "sub-back-color": "#FF000000", "sub-shadow-offset": "6" } }
+    ]
+    readonly property var subtitlePlaces: [
+        { id: "bottom", title: qsTr("внизу"), top: false, position: 100 },
+        { id: "low", title: qsTr("чуть выше"), top: false, position: 88 },
+        { id: "raised", title: qsTr("ещё выше"), top: false, position: 74 },
+        { id: "middle", title: qsTr("посередине"), top: false, position: 58 },
+        { id: "top", title: qsTr("вверху"), top: true, position: 100 }
+    ]
+    property var subtitleColor: subtitleColors[0]
+    property var subtitleBack: subtitleBacks[0]
+    property var subtitlePlace: subtitlePlaces[0]
+
     readonly property int headerHeight: 74
     readonly property int margin: 24
     readonly property int previewWidth: Math.round(Math.max(340, width * 0.33))
@@ -39,6 +62,12 @@ ApplicationWindow {
         if (startFullscreen || library.setting("fullscreen", "false") === "true")
             visibility = Window.FullScreen
         player.volume = Number(library.setting("volume", 100))
+        const saved = (list, key) => list.find(c => c.id === library.setting(key, "")) || list[0]
+        subtitleColor = saved(subtitleColors, "subtitleColor")
+        subtitleBack = saved(subtitleBacks, "subtitleBack")
+        subtitlePlace = saved(subtitlePlaces, "subtitlePlace")
+        styleSubtitles()
+        player.subtitles = library.setting("subtitles", "false") === "true"
         applyBuffer(Math.max(0, bufferModes.findIndex(m => m.id === library.setting("buffer", "normal"))))
         openView(library.sources.length ? "channels" : "sources")
     }
@@ -52,7 +81,7 @@ ApplicationWindow {
         currentView().enter()
     }
     function currentView() {
-        return view === "guide" ? guideView : view === "sources" ? sourcesView : channelsView
+        return ({ guide: guideView, sources: sourcesView, catalog: catalogView, settings: settingsView })[view] || channelsView
     }
     function play(index) {
         const channel = library.channel(index)
@@ -68,7 +97,8 @@ ApplicationWindow {
         playError = ""
         retryTimer.stop()
         // If the best quality alone does not play, every second attempt leaves the choice to the player.
-        player.play(playing.url, playing.userAgent, playing.referrer, retries % 2 === 0)
+        player.play(playing.url, playing.userAgent, playing.referrer, retries % 2 === 0,
+                    Proxy.mode === "all" || Proxy.mode === "selected" && playing.proxied)
     }
     function streamBroke() {
         stableTimer.stop()
@@ -93,6 +123,39 @@ ApplicationWindow {
         library.setSetting("buffer", bufferModes[bufferMode].id)
         retries = 0
         bufferRestart.restart()
+    }
+    function styleSubtitles() {
+        player.setOption("sub-color", subtitleColor.color)
+        for (const name in subtitleBack.mpv)
+            player.setOption(name, subtitleBack.mpv[name])
+        player.setOption("sub-align-y", subtitlePlace.top ? "top" : "bottom")
+        player.setOption("sub-pos", String(subtitlePlace.position))
+    }
+    // key: subtitleColor, subtitleBack or subtitlePlace
+    function setSubtitleStyle(key, choice) {
+        root[key] = choice
+        library.setSetting(key, choice.id)
+        styleSubtitles()
+    }
+    function toggleSubtitles() {
+        player.subtitles = !player.subtitles
+        library.setSetting("subtitles", player.subtitles ? "true" : "false")
+    }
+    readonly property bool subtitles: player.subtitles
+    function stopPlaying() {
+        player.stop()
+        retryTimer.stop()
+        stableTimer.stop()
+        playing = {}
+        playError = ""
+        if (playerOpen)
+            closePlayer()
+    }
+    function askPin(create, done) {
+        pinDialog.open(create, done)
+    }
+    function notify(message) {
+        toast.show(message)
     }
     // A press on the channel that is already on opens the full player.
     function choose(index) {
@@ -133,6 +196,28 @@ ApplicationWindow {
         if (playing.index === index)
             playing = library.channel(index)
     }
+    function toggleProxied(index) {
+        library.toggleProxied(index)
+        const channel = library.channel(index)
+        toast.show(!channel.proxied ? Proxy.mode === "all" ? qsTr("Отметка снята, но прокси включён для всех каналов") : qsTr("Канал идёт без прокси")
+                   : Proxy.mode === "off" ? qsTr("Канал отмечен, но прокси выключен в настройках") : qsTr("Канал идёт через прокси"))
+        if (playing.index !== index)
+            return
+        playing = channel
+        if (Proxy.mode === "selected") {
+            retries = 0
+            startStream()
+        }
+    }
+    function toggleHidden(index) {
+        library.toggleHidden(index)
+        toast.show(library.channel(index).hidden ? qsTr("Канал скрыт. Он в группе «Скрытые»") : qsTr("Канал снова в списке"))
+        if (playing.index === index)
+            playing = library.channel(index)
+    }
+    function openChannelMenu(index) {
+        channelMenu.open(index)
+    }
     function toggleWindow() {
         visibility = visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
     }
@@ -165,6 +250,25 @@ ApplicationWindow {
         }
     }
 
+    Connections {
+        target: library
+        function onAdultChanged() {
+            if (root.playing.adult && !library.adultUnlocked)
+                root.stopPlaying()
+        }
+    }
+    Connections {
+        target: Proxy
+        function onChanged() {
+            if (library.error)
+                library.reload()
+            if (root.playing.index !== undefined) {
+                root.retries = 0
+                bufferRestart.restart()
+            }
+        }
+    }
+
     Timer {
         id: retryTimer
         interval: 2000
@@ -191,7 +295,9 @@ ApplicationWindow {
         onTriggered: {
             const index = Number(root.typedNumber) - 1
             root.typedNumber = ""
-            if (index >= 0 && index < library.channelCount) {
+            if (index >= 0 && index < library.channelCount && library.channel(index).hidden) {
+                toast.show(qsTr("Канал скрыт из списка"))
+            } else if (index >= 0 && index < library.channelCount) {
                 root.play(index)
                 channelsView.reveal(index)
             } else {
@@ -225,16 +331,17 @@ ApplicationWindow {
                 model: [
                     { id: "channels", title: qsTr("Каналы") },
                     { id: "guide", title: qsTr("Программа") },
-                    { id: "sources", title: qsTr("Плейлисты") }
+                    { id: "sources", title: qsTr("Плейлисты") },
+                    { id: "settings", title: qsTr("Настройки") }
                 ]
                 Btn {
                     required property var modelData
                     required property int index
                     text: modelData.title
-                    checked: root.view === modelData.id
+                    checked: root.view === modelData.id || root.view === "catalog" && modelData.id === "sources"
                     onClicked: root.openView(modelData.id)
                     Keys.onDownPressed: root.currentView().enter()
-                    Keys.onRightPressed: index < 2 ? tabButtons.itemAt(index + 1).forceActiveFocus()
+                    Keys.onRightPressed: index < tabButtons.count - 1 ? tabButtons.itemAt(index + 1).forceActiveFocus()
                                                    : search.visible && search.forceActiveFocus()
                     Keys.onLeftPressed: if (index > 0) tabButtons.itemAt(index - 1).forceActiveFocus()
                     Keys.onPressed: event => {
@@ -257,7 +364,7 @@ ApplicationWindow {
             anchors.right: clock.left
             anchors.rightMargin: 16
             y: 16
-            visible: root.view !== "sources"
+            visible: root.view === "channels" || root.view === "guide"
             placeholderText: qsTr("Поиск канала")
             submitOnDone: true
             onTextChanged: searchDelay.restart()
@@ -269,7 +376,7 @@ ApplicationWindow {
             Keys.onDownPressed: root.currentView().enter()
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Left && cursorPosition === 0) {
-                    tabButtons.itemAt(2).forceActiveFocus()
+                    tabButtons.itemAt(tabButtons.count - 1).forceActiveFocus()
                     event.accepted = true
                 } else if (Theme.isBack(event)) {
                     root.clearSearch()
@@ -326,13 +433,29 @@ ApplicationWindow {
             library: library
             app: root
         }
+        CatalogView {
+            id: catalogView
+            anchors.fill: parent
+            anchors.topMargin: root.headerHeight
+            visible: root.view === "catalog"
+            library: library
+            app: root
+        }
+        SettingsView {
+            id: settingsView
+            anchors.fill: parent
+            anchors.topMargin: root.headerHeight
+            visible: root.view === "settings"
+            library: library
+            app: root
+        }
     }
 
     function openKeyboard(field) {
         keyboard.open(field)
     }
     function focusHeader() {
-        tabButtons.itemAt(view === "guide" ? 1 : view === "sources" ? 2 : 0).forceActiveFocus()
+        tabButtons.itemAt(({ guide: 1, sources: 2, catalog: 2, settings: 3 })[view] || 0).forceActiveFocus()
     }
     function clearSearch() {
         search.clear()
@@ -342,7 +465,7 @@ ApplicationWindow {
     // One player for both the preview and the full view, so switching between them does not restart the stream.
     Rectangle {
         color: "black"
-        visible: root.playerOpen || root.view !== "sources"
+        visible: root.playerOpen || root.view === "channels" || root.view === "guide"
         x: root.playerOpen ? 0 : root.width - root.margin - width
         y: root.playerOpen ? 0 : root.headerHeight
         width: root.playerOpen ? root.width : root.previewWidth
@@ -449,6 +572,18 @@ ApplicationWindow {
         id: exitDialog
         anchors.fill: parent
         onCancelled: root.focusHeader()
+    }
+
+    ChannelMenu {
+        id: channelMenu
+        anchors.fill: parent
+        library: library
+        app: root
+    }
+    PinDialog {
+        id: pinDialog
+        anchors.fill: parent
+        library: library
     }
 
     Shortcut { sequence: "F11"; onActivated: root.toggleWindow() }

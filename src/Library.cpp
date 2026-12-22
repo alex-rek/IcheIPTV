@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "Library.h"
+#include "Settings.h"
 #include "core/M3uParser.h"
 #include "core/XmltvParser.h"
 
@@ -8,9 +9,12 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QNetworkReply>
+#include <QPasswordDigestor>
+#include <QRandomGenerator>
 #include <QSaveFile>
-#include <QSettings>
 #include <QStandardPaths>
 #include <QUuid>
 #include <QtConcurrent>
@@ -26,12 +30,6 @@ constexpr qint64 epgMaxAge = 12 * hourMs;
 constexpr qint64 maxDownload = 1024LL * 1024 * 1024;
 constexpr qint64 maxPlaylist = 256LL * 1024 * 1024;
 
-QSettings openSettings()
-{
-    return QSettings(QSettings::IniFormat, QSettings::UserScope, QCoreApplication::organizationName(),
-                     QCoreApplication::applicationName());
-}
-
 qint64 fileAge(const QString &path)
 {
     const QFileInfo info(path);
@@ -44,13 +42,25 @@ bool isWeb(const QString &location)
         || location.startsWith(QLatin1String("https://"), Qt::CaseInsensitive);
 }
 
+// A playlist that comes with the program: "builtin:name.m3u".
+QString builtinPath(const QString &location)
+{
+    return location.startsWith(QLatin1String("builtin:")) && !location.contains(u'/')
+        ? QStringLiteral(":/qt/qml/IcheIPTV/catalog/") + location.mid(8) : QString();
+}
+
+QByteArray pinHash(const QString &pin, const QByteArray &salt)
+{
+    return QPasswordDigestor::deriveKeyPbkdf2(QCryptographicHash::Sha256, pin.toUtf8(), salt, 100000, 32).toHex();
+}
+
 // Local path or web address typed by the user; an empty result means it is neither.
 QString cleanLocation(const QString &text)
 {
     QString s = text.trimmed();
     if (s.size() > 1 && s.startsWith(u'"') && s.endsWith(u'"')) // "Copy as path" in Explorer
         s = s.mid(1, s.size() - 2);
-    if (s.isEmpty() || isWeb(s))
+    if (s.isEmpty() || isWeb(s) || QFile::exists(builtinPath(s)))
         return s;
     if (s.startsWith(QLatin1String("file:")))
         s = QUrl(s).toLocalFile();
@@ -106,9 +116,15 @@ Library::Library(QObject *parent) : QObject(parent), m_model(new ChannelModel(th
     for (int i = 0; i < n; ++i) {
         s.setArrayIndex(i);
         m_sources.append({s.value("id").toString(), s.value("name").toString(), s.value("location").toString(),
-                          s.value("epgUrl").toString(), s.value("userAgent").toString()});
+                          s.value("epgUrl").toString(), s.value("userAgent").toString(), s.value("adult").toBool()});
     }
     s.endArray();
+
+    m_pinSalt = QByteArray::fromHex(s.value(QStringLiteral("adult/salt")).toByteArray());
+    m_pinHash = s.value(QStringLiteral("adult/hash")).toByteArray();
+    m_pinFailures = s.value(QStringLiteral("adult/failures")).toInt();
+    m_pinBlockedUntil = s.value(QStringLiteral("adult/blockedUntil")).toLongLong();
+    connect(this, &Library::sourcesChanged, this, &Library::listChanged);
 
     // Guides of sources that are gone.
     const QFileInfoList old = QDir(cacheDir()).entryInfoList({QStringLiteral("epg-*")}, QDir::Files);
@@ -120,10 +136,11 @@ Library::Library(QObject *parent) : QObject(parent), m_model(new ChannelModel(th
     m_minute.start(60000);
 
     const QString active = s.value(QStringLiteral("active")).toString();
-    if (source(active))
+    const Source *last = source(active);
+    if (last && !last->adult)
         activateSource(active);
-    else if (!m_sources.isEmpty())
-        activateSource(m_sources.first().id);
+    else if (!firstSource().isEmpty())
+        activateSource(firstSource());
 }
 
 const Library::Source *Library::source(const QString &id) const
@@ -134,12 +151,28 @@ const Library::Source *Library::source(const QString &id) const
     return nullptr;
 }
 
+QString Library::firstSource() const
+{
+    for (const Source &src : m_sources)
+        if (m_adultUnlocked || !src.adult)
+            return src.id;
+    return {};
+}
+
+QVariantList Library::catalog() const
+{
+    QFile file(QStringLiteral(":/qt/qml/IcheIPTV/catalog/catalog.json"));
+    return file.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(file.readAll()).array().toVariantList() : QVariantList();
+}
+
 QVariantList Library::sources() const
 {
     QVariantList list;
     for (const Source &src : m_sources)
-        list.append(QVariantMap{{"id", src.id}, {"name", src.name}, {"location", src.location},
-                                {"epgUrl", src.epgUrl}, {"userAgent", src.userAgent}});
+        if (m_adultUnlocked || !src.adult)
+            list.append(QVariantMap{{"id", src.id}, {"name", src.name}, {"location", src.location},
+                                {"epgUrl", src.epgUrl}, {"userAgent", src.userAgent},
+                                {"adult", src.adult}});
     return list;
 }
 
@@ -156,6 +189,7 @@ void Library::saveSources()
         s.setValue("location", src.location);
         s.setValue("epgUrl", src.epgUrl);
         s.setValue("userAgent", src.userAgent);
+        s.setValue("adult", src.adult);
     }
     s.endArray();
     s.setValue(QStringLiteral("active"), m_active);
@@ -180,11 +214,35 @@ QString Library::saveSource(const QString &id, const QString &name, const QStrin
     src.userAgent = userAgent.simplified();
 
     src.id = id;
+    return addSource(src);
+}
+
+QString Library::addFromCatalog(const QVariantMap &list, bool adult)
+{
+    if (adult && !m_adultUnlocked)
+        return tr("Сначала введите PIN-код");
+    Source src;
+    src.name = list.value(QStringLiteral("name")).toString();
+    src.location = list.value(QStringLiteral("url")).toString();
+    src.epgUrl = list.value(QStringLiteral("epg")).toString();
+    src.adult = adult;
+    for (const Source &existing : std::as_const(m_sources))
+        if (existing.location == src.location) { // already there: just open it
+            activateSource(existing.id);
+            return {};
+        }
+    return addSource(src);
+}
+
+QString Library::addSource(Source src)
+{
+    const QString id = src.id;
     bool replaced = false;
     for (Source &existing : m_sources) {
         if (existing.id == id) {
             if (existing.location != src.location)
                 QFile::remove(playlistCache(id));
+            src.adult = existing.adult;
             existing = src;
             replaced = true;
         }
@@ -204,15 +262,87 @@ void Library::removeSource(const QString &id)
     QSettings s = openSettings();
     s.remove(QStringLiteral("favorites/") + id);
     s.remove(QStringLiteral("recent/") + id);
+    s.remove(QStringLiteral("hidden/") + id);
+    s.remove(QStringLiteral("proxied/") + id);
     if (id == m_active)
-        activateSource(m_sources.isEmpty() ? QString() : m_sources.first().id);
+        activateSource(firstSource());
     else
         saveSources();
     emit sourcesChanged();
 }
 
+QString Library::createPin(const QString &pin)
+{
+    if (hasPin() && !m_adultUnlocked)
+        return tr("Сначала введите нынешний PIN-код");
+    if (pin.size() != 4)
+        return tr("PIN-код состоит из 4 цифр");
+    quint32 random[4];
+    QRandomGenerator::system()->fillRange(random);
+    m_pinSalt = QByteArray(reinterpret_cast<const char *>(random), sizeof random);
+    m_pinHash = pinHash(pin, m_pinSalt);
+    QSettings s = openSettings();
+    s.setValue(QStringLiteral("adult/salt"), QString::fromLatin1(m_pinSalt.toHex()));
+    s.setValue(QStringLiteral("adult/hash"), QString::fromLatin1(m_pinHash));
+    setAdultUnlocked(true);
+    return {};
+}
+
+QString Library::unlockAdult(const QString &pin)
+{
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (m_pinBlockedUntil > now)
+        return tr("Слишком много попыток. Подождите %1 с").arg((qMin(m_pinBlockedUntil - now, qint64(60000)) + 999) / 1000);
+    const bool right = hasPin() && pinHash(pin, m_pinSalt) == m_pinHash;
+    m_pinFailures = right ? 0 : m_pinFailures + 1;
+    if (m_pinFailures >= 5) {
+        m_pinFailures = 0;
+        m_pinBlockedUntil = now + 60000;
+    }
+    QSettings s = openSettings();
+    s.setValue(QStringLiteral("adult/failures"), m_pinFailures);
+    s.setValue(QStringLiteral("adult/blockedUntil"), m_pinBlockedUntil);
+    if (!right)
+        return tr("Неверный PIN-код");
+    setAdultUnlocked(true);
+    return {};
+}
+
+void Library::lockAdult()
+{
+    setAdultUnlocked(false);
+}
+
+void Library::removePin()
+{
+    if (!m_adultUnlocked)
+        return;
+    m_pinHash.clear();
+    m_pinSalt.clear();
+    openSettings().remove(QStringLiteral("adult"));
+    setAdultUnlocked(false);
+}
+
+void Library::setAdultUnlocked(bool unlocked)
+{
+    m_adultUnlocked = unlocked;
+    const Source *src = source(m_active);
+    if (!unlocked && src && src->adult) {
+        activateSource(firstSource());
+    } else {
+        m_model->rebuild();
+        emit groupsChanged();
+        emit listChanged();
+        if (m_active.isEmpty() && !firstSource().isEmpty())
+            activateSource(firstSource());
+    }
+    emit adultChanged();
+}
+
 void Library::activateSource(const QString &id)
 {
+    if (const Source *src = source(id); src && src->adult && !m_adultUnlocked)
+        return;
     m_active = id;
     saveSources();
     clearData();
@@ -220,6 +350,12 @@ void Library::activateSource(const QString &id)
     m_favorites = s.value(QStringLiteral("favorites/") + id).toStringList();
     m_favoriteSet = QSet<QString>(m_favorites.cbegin(), m_favorites.cend());
     m_recent = s.value(QStringLiteral("recent/") + id).toStringList();
+    const auto keys = [&s, &id](const QString &name) {
+        const QStringList list = s.value(name + u'/' + id).toStringList();
+        return QSet<QString>(list.cbegin(), list.cend());
+    };
+    m_hidden = keys(QStringLiteral("hidden"));
+    m_proxied = keys(QStringLiteral("proxied"));
     emit sourcesChanged();
     if (source(id))
         loadPlaylist(false);
@@ -234,6 +370,7 @@ void Library::clearData()
         if (reply)
             reply->abort();
     m_playlist = Playlist();
+    m_adultCount = 0;
     m_epg = EpgData();
     m_guideIds.clear();
     m_epgLoadedAt = 0;
@@ -299,8 +436,13 @@ void Library::download(const QUrl &url, const QString &path, const std::function
         if (error.isEmpty() && reply->error() != QNetworkReply::NoError) {
             // Qt's own message contains the full address, and with it the subscription's login.
             const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            if (http >= 400)
+            if (http == 407)
+                error = tr("прокси-сервер не принял логин или пароль");
+            else if (http >= 400)
                 error = tr("сервер ответил ошибкой %1").arg(http);
+            else if (reply->error() >= QNetworkReply::ProxyConnectionRefusedError
+                     && reply->error() <= QNetworkReply::UnknownProxyError)
+                error = tr("прокси-сервер не пропустил соединение");
             else if (reply->error() == QNetworkReply::HostNotFoundError)
                 error = tr("сервер не найден");
             else if (reply->error() == QNetworkReply::SslHandshakeFailedError)
@@ -319,7 +461,11 @@ void Library::loadPlaylist(bool force)
     const Source src = *source(m_active);
     setStatus(true, QString());
     if (!isWeb(src.location)) {
-        parsePlaylist(src.location, QUrl::fromLocalFile(src.location), force, false);
+        const QString builtin = builtinPath(src.location);
+        if (builtin.isEmpty())
+            parsePlaylist(src.location, QUrl::fromLocalFile(src.location), force, false);
+        else
+            parsePlaylist(builtin, QUrl(), force, false);
         return;
     }
     const QString cache = playlistCache(src.id);
@@ -377,6 +523,8 @@ void Library::parsePlaylist(const QString &path, const QUrl &base, bool fresh, b
             QFile::rename(path, cache);
         }
         m_playlist = playlist;
+        m_adultCount = static_cast<int>(std::count_if(playlist.channels.cbegin(), playlist.channels.cend(),
+                                                      [](const Channel &ch) { return ch.adult; }));
         m_guideIds.clear();
         m_model->rebuild();
         emit groupsChanged();
@@ -514,20 +662,31 @@ void Library::tick()
 QVariantList Library::groups() const
 {
     QHash<QString, int> counts;
-    for (const Channel &ch : m_playlist.channels)
-        for (const QString &group : ch.groups)
+    int hidden = 0;
+    for (int i = 0; i < channelCount(); ++i) {
+        if (isLocked(i))
+            continue;
+        if (isHidden(i)) {
+            ++hidden;
+            continue;
+        }
+        for (const QString &group : m_playlist.channels[i].groups)
             ++counts[group];
-    QVariantList list{QVariantMap{{"id", ""}, {"name", tr("Все каналы")}, {"count", channelCount()}},
+    }
+    QVariantList list{QVariantMap{{"id", ""}, {"name", tr("Все каналы")}, {"count", visibleCount()}},
                       QVariantMap{{"id", "*fav"}, {"name", tr("Избранное")}, {"count", -1}},
                       QVariantMap{{"id", "*recent"}, {"name", tr("Недавние")}, {"count", -1}}};
     for (const QString &group : m_playlist.groups)
-        list.append(QVariantMap{{"id", group}, {"name", group}, {"count", counts.value(group)}});
+        if (counts.value(group) > 0)
+            list.append(QVariantMap{{"id", group}, {"name", group}, {"count", counts.value(group)}});
+    if (hidden > 0)
+        list.append(QVariantMap{{"id", "*hidden"}, {"name", tr("Скрытые")}, {"count", hidden}});
     return list;
 }
 
 QVariantMap Library::channel(int index) const
 {
-    if (index < 0 || index >= m_playlist.channels.size())
+    if (index < 0 || index >= m_playlist.channels.size() || isLocked(index))
         return {};
     const Channel &ch = m_playlist.channels[index];
     const Source *src = source(m_active);
@@ -540,6 +699,9 @@ QVariantMap Library::channel(int index) const
             {"url", ch.url},
             {"userAgent", ch.userAgent.isEmpty() && src ? src->userAgent : ch.userAgent},
             {"referrer", ch.referrer},
+            {"adult", ch.adult},
+            {"hidden", isHidden(index)},
+            {"proxied", isProxied(index)},
             {"favorite", isFavorite(index)}};
 }
 
@@ -574,6 +736,44 @@ void Library::toggleFavorite(int index)
         m_model->refreshChannel(index);
 }
 
+int Library::visibleCount() const
+{
+    int count = 0;
+    for (int i = 0; i < channelCount(); ++i)
+        count += isLocked(i) || isHidden(i) ? 0 : 1;
+    return count;
+}
+
+bool Library::isMarked(const QSet<QString> &keys, int index) const
+{
+    return !keys.isEmpty() && keys.contains(m_playlist.channels.at(index).key());
+}
+
+bool Library::toggleMark(QSet<QString> &keys, const QString &name, int index)
+{
+    if (index < 0 || index >= m_playlist.channels.size())
+        return false;
+    const QString key = m_playlist.channels[index].key();
+    if (!keys.remove(key))
+        keys.insert(key);
+    openSettings().setValue(name + u'/' + m_active, QStringList(keys.cbegin(), keys.cend()));
+    return true;
+}
+
+void Library::toggleHidden(int index)
+{
+    if (!toggleMark(m_hidden, QStringLiteral("hidden"), index))
+        return;
+    m_model->rebuild();
+    emit groupsChanged();
+}
+
+void Library::toggleProxied(int index)
+{
+    if (toggleMark(m_proxied, QStringLiteral("proxied"), index))
+        m_model->refreshChannel(index);
+}
+
 void Library::markWatched(int index)
 {
     if (index < 0 || index >= m_playlist.channels.size())
@@ -592,7 +792,7 @@ QList<int> Library::recentIndexes() const
         byKey.insert(m_playlist.channels[i].key(), i);
     QList<int> list;
     for (const QString &key : m_recent)
-        if (const auto it = byKey.constFind(key); it != byKey.cend())
+        if (const auto it = byKey.constFind(key); it != byKey.cend() && !isLocked(*it) && !isHidden(*it))
             list.append(*it);
     return list;
 }

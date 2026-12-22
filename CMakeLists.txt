@@ -32,6 +32,7 @@ endif()
 add_library(icheiptv_core STATIC
     src/core/Channel.h
     src/core/TextDecoding.h src/core/TextDecoding.cpp
+    src/core/AdultFilter.h src/core/AdultFilter.cpp
     src/core/HlsMaster.h src/core/HlsMaster.cpp
     src/core/M3uParser.h src/core/M3uParser.cpp
     src/core/XmltvParser.h src/core/XmltvParser.cpp)
@@ -48,7 +49,8 @@ else()
     qt_add_executable(icheiptv src/main.cpp)
 endif()
 
-set(QML_NAMES Main Theme Btn Field Logo Keyboard OkHold ExitDialog ChannelsView GuideView SourcesView PlayerOverlay)
+set(QML_NAMES Main Theme Btn Field Logo Keyboard OkHold ExitDialog PinDialog ChannelMenu
+    ChannelsView GuideView SourcesView CatalogView SettingsView PlayerOverlay)
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set(QML_PATHS)
 foreach(name IN LISTS QML_NAMES)
@@ -56,6 +58,7 @@ foreach(name IN LISTS QML_NAMES)
     list(APPEND QML_PATHS qml/${name}.qml)
 endforeach()
 set_source_files_properties(packaging/icheiptv.png PROPERTIES QT_RESOURCE_ALIAS icheiptv.png)
+file(GLOB CATALOG_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS catalog/*.json catalog/*.m3u)
 
 qt_add_qml_module(icheiptv
     URI IcheIPTV
@@ -64,12 +67,16 @@ qt_add_qml_module(icheiptv
         src/MpvObject.h src/MpvObject.cpp
         src/Library.h src/Library.cpp
         src/ChannelModel.h src/ChannelModel.cpp
+        src/Proxy.h src/Proxy.cpp src/ProxyBridge.h src/ProxyBridge.cpp src/Settings.h
     QML_FILES ${QML_PATHS}
-    RESOURCES packaging/icheiptv.png)
+    RESOURCES packaging/icheiptv.png ${CATALOG_FILES})
 
 target_include_directories(icheiptv PRIVATE src)
 target_compile_definitions(icheiptv PRIVATE ICHEIPTV_VERSION="${PROJECT_VERSION}")
 target_link_libraries(icheiptv PRIVATE icheiptv_core Qt6::Concurrent Qt6::Gui Qt6::Network Qt6::Quick Qt6::Qml mpv_dep)
+if(WIN32)
+    target_link_libraries(icheiptv PRIVATE crypt32)
+endif()
 
 # For checking the interface: ICHEIPTV_SCRIPT="wait 2000;key Down;text abc;shot out.png;quit" drives the program
 # in a window that never takes the focus.

@@ -33,6 +33,7 @@ class MpvObject : public QQuickFramebufferObject
     Q_PROPERTY(int bufferPercent READ bufferPercent NOTIFY bufferFillChanged)      // towards resuming playback
     Q_PROPERTY(int bufferedSeconds READ bufferedSeconds NOTIFY bufferFillChanged) // received but not shown yet
     Q_PROPERTY(QSize videoSize READ videoSize NOTIFY videoSizeChanged)
+    Q_PROPERTY(bool subtitles READ subtitles WRITE setSubtitles NOTIFY subtitlesChanged) // show them without being asked
     Q_PROPERTY(QVariantList tracks READ tracks NOTIFY tracksChanged) // mpv's track-list
 
 public:
@@ -48,11 +49,14 @@ public:
     int bufferPercent() const { return m_bufferPercent; }
     int bufferedSeconds() const { return m_bufferedSeconds; }
     QSize videoSize() const { return m_videoSize; }
+    bool subtitles() const { return m_subtitles; }
+    void setSubtitles(bool on);
     QVariantList tracks() const { return m_tracks; }
 
     // pickQuality: read the list of qualities of an HLS channel first and open the best one. The player itself
     // would download pieces of every quality in turn before it starts.
-    Q_INVOKABLE void play(const QString &url, const QString &userAgent, const QString &referrer, bool pickQuality);
+    Q_INVOKABLE void play(const QString &url, const QString &userAgent, const QString &referrer, bool pickQuality,
+                          bool viaProxy);
     // Applies to the next play(). waitSeconds: how much to collect before playback resumes after a stall and,
     // with prefill, before it starts at all.
     Q_INVOKABLE void setBuffer(int waitSeconds, bool prefill, int megabytes);
@@ -70,6 +74,7 @@ signals:
     void bufferFillChanged();
     void videoSizeChanged();
     void tracksChanged();
+    void subtitlesChanged();
     void playbackStarted();
     void playbackFailed(); // the stream could not be opened, broke off or ended
     void mpvEvents();
@@ -88,6 +93,7 @@ private:
     void command(const QStringList &args);
     void handleProperty(const mpv_event_property *prop);
     void setLoading(bool loading);
+    void pickSubtitles();
 
     mpv_handle *m_mpv = nullptr;
     mpv_render_context *m_renderContext = nullptr;
@@ -111,4 +117,7 @@ private:
     double m_volume = 100.0;
     QSize m_videoSize;
     QVariantList m_tracks;
+    bool m_subtitles = false;
+    std::atomic<bool> m_subtitleShown{false}; // read by the render thread
+    bool m_subtitlesPicked = false; // for this channel, by the program or by the user
 };

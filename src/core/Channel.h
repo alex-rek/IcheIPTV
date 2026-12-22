@@ -22,6 +22,7 @@ struct Channel
     double tvgShiftHours = 0;
 
     // Identity that survives a playlist refresh: stream URLs often carry tokens that change.
+    bool adult = false;   // shown only after the PIN
     QString key() const { return tvgId + QLatin1Char('|') + name; }
 };
 

@@ -15,7 +15,10 @@ FocusScope {
 
     function enter() {
         removing = ""
-        nameField.forceActiveFocus()
+        if (library.sources.length)
+            nameField.forceActiveFocus()
+        else
+            catalogButton.forceActiveFocus()
     }
     function edit(source) {
         editing = source ? source.id : ""
@@ -43,7 +46,7 @@ FocusScope {
         if (Theme.isBack(event)) {
             if (library.sources.length)
                 app.openView("channels")
-        } else if (up && nameField.activeFocus) {
+        } else if (up && catalogButton.activeFocus) {
             app.focusHeader()
         } else if (down || up) {
             const item = root.Window.activeFocusItem
@@ -80,7 +83,24 @@ FocusScope {
             width: Math.min(parent.width - 16, 860)
             spacing: 12
 
+            Row {
+                spacing: 12
+                Btn {
+                    id: catalogButton
+                    checked: true
+                    text: qsTr("Каталог по странам")
+                    onClicked: root.app.openView("catalog")
+                }
+                Text {
+                    height: 42
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("Готовые публичные плейлисты")
+                    color: Theme.dim
+                    font.pixelSize: Theme.normal
+                }
+            }
             Text {
+                topPadding: 8
                 text: root.editing ? qsTr("Изменить плейлист") : qsTr("Новый плейлист")
                 color: Theme.text
                 font.pixelSize: Theme.title
@@ -89,7 +109,7 @@ FocusScope {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("IcheIPTV не содержит каналов. Укажите ссылку M3U/M3U8 от вашего провайдера или файл с диска.")
+                text: qsTr("Ссылка M3U/M3U8 от вашего провайдера или файл с диска.")
                 color: Theme.dim
                 font.pixelSize: Theme.normal
             }
@@ -225,7 +245,7 @@ FocusScope {
                                 height: 42
                                 verticalAlignment: Text.AlignVCenter
                                 leftPadding: 8
-                                text: root.library.error || qsTr("Каналов: %1").arg(root.library.channelCount)
+                                text: root.library.error || qsTr("Каналов: %1").arg(root.library.visibleCount)
                                 color: root.library.error ? Theme.danger : Theme.dim
                                 font.pixelSize: Theme.small
                             }

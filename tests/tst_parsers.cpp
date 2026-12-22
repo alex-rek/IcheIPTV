@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "core/AdultFilter.h"
 #include "core/HlsMaster.h"
 #include "core/M3uParser.h"
 #include "core/TextDecoding.h"
@@ -68,6 +69,31 @@ private slots:
         QVERIFY(bestHlsVariant("<html>BANDWIDTH=1</html>", base).isEmpty());
         QCOMPARE(bestHlsVariant("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=9\nfile:///etc/x\n#EXT-X-STREAM-INF:BANDWIDTH=1\nb.m3u8\n", base),
                  QUrl("https://h.test/live/b.m3u8"));
+    }
+
+    void adultFilter()
+    {
+        const auto adult = [](const char *group, const char *name, const char *url = "http://s.test/1") {
+            Channel ch;
+            ch.group = QString::fromUtf8(group);
+            ch.name = QString::fromUtf8(name);
+            ch.url = QString::fromUtf8(url);
+            return looksAdult(ch);
+        };
+        QVERIFY(adult("18+", "A"));
+        QVERIFY(adult("Взрослые 18 +", "A"));
+        QVERIFY(adult("Movies;XXX", "A"));
+        QVERIFY(adult("Эротика", "A"));
+        QVERIFY(adult("", "Русская ночь"));
+        QVERIFY(adult("", "Playboy TV"));
+        QVERIFY(adult("", "Adult Channel"));
+        QVERIFY(adult("", "A", "http://cdn.adultiptv.net/a.m3u8"));
+        QVERIFY(!adult("Animation", "Adult Swim (720p)"));
+        QVERIFY(!adult("Кино", "Первый +1"));
+        QVERIFY(!adult("Регионы", "ТНТ 118+"));
+        QVERIFY(!adult("Детские", "Мульт 6+"));
+        QVERIFY(!adult("News", "Sussex TV"));
+        QVERIFY(parseM3u("#EXTM3U\n#EXTINF:-1 group-title=\"XXX\",A\nhttp://s.test/a\n", QUrl("http://h.test/")).channels[0].adult);
     }
 
     void m3uUnsafeAddresses()

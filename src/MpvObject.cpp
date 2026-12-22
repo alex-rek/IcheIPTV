@@ -4,8 +4,10 @@
 // The rendering part comes from SingeeIcheTV.
 #include "MpvObject.h"
 
+#include "Proxy.h"
 #include "core/HlsMaster.h"
 
+#include <QLocale>
 #include <QMetaObject>
 #include <QOpenGLContext>
 #include <QOpenGLFramebufferObject>
@@ -13,6 +15,7 @@
 #include <QQuickOpenGLUtils>
 #include <QQuickWindow>
 
+#include <algorithm>
 #include <stdexcept>
 #include <utility>
 
@@ -99,17 +102,18 @@ public:
         // RGBA before upload, which does not trigger it.
         if (m_frameSeenCount >= 0 && m_obj->m_voConfigured.load() && (flags & MPV_RENDER_UPDATE_FRAME)
             && ++m_frameSeenCount % 15 == 0) {
-            bool anyLit = false;
+            int lit = 0;
+            const int needed = m_obj->m_subtitleShown ? 6 : 1; // letters are bright even over a black picture
             if (QOpenGLFunctions *gl = QOpenGLContext::currentContext()->functions()) {
                 gl->glBindFramebuffer(GL_FRAMEBUFFER, fbo->handle());
-                for (int yi = 1; yi < 8 && !anyLit; ++yi)
-                    for (int xi = 1; xi < 8 && !anyLit; ++xi) {
+                for (int yi = 1; yi < 8 && lit < needed; ++yi)
+                    for (int xi = 1; xi < 8 && lit < needed; ++xi) {
                         unsigned char px[4] = {0, 0, 0, 0};
                         gl->glReadPixels(fbo->width() * xi / 8, fbo->height() * yi / 8, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, px);
-                        anyLit = px[0] + px[1] + px[2] > 24;
+                        lit += px[0] + px[1] + px[2] > 24 ? 1 : 0;
                     }
             }
-            m_darkStreak = anyLit ? 0 : m_darkStreak + 1;
+            m_darkStreak = lit >= needed ? 0 : m_darkStreak + 1;
             if (m_darkStreak >= 6) {
                 m_frameSeenCount = -1; // only once per renderer
                 QMetaObject::invokeMethod(m_obj, "onBlackOutput", Qt::QueuedConnection);
@@ -145,6 +149,14 @@ MpvObject::MpvObject(QQuickItem *parent) : QQuickFramebufferObject(parent)
     set("load-scripts", "no");
     set("sub-auto", "no");
     set("audio-file-auto", "no");
+    // Plain text, so that the user's colour, background and position apply to every kind of text subtitles.
+    set("sub-ass-override", "strip");
+    // With subtitles on: the system's language if there is a choice, otherwise any.
+    const QLocale::Language language = QLocale::system().language();
+    set("slang", QStringList{QLocale::languageToCode(language, QLocale::ISO639Part1), QLocale::languageToCode(language, QLocale::ISO639Part2T),
+                             QLocale::languageToCode(language, QLocale::ISO639Part2B)}.join(u',').toUtf8().constData());
+    set("subs-with-matching-audio", "yes");
+    set("subs-fallback", "yes");
     set("user-agent", "IcheIPTV/" ICHEIPTV_VERSION);
     set("hwdec", "auto-safe");
     set("deinterlace", "auto"); // broadcast channels are often interlaced
@@ -229,6 +241,7 @@ void MpvObject::handleMpvEvents()
             update();
         } else if (ev->event_id == MPV_EVENT_PLAYBACK_RESTART) {
             setLoading(false);
+            pickSubtitles();
             emit playbackStarted();
         } else if (ev->event_id == MPV_EVENT_END_FILE) {
             const int reason = static_cast<mpv_event_end_file *>(ev->data)->reason;
@@ -296,8 +309,49 @@ void MpvObject::handleProperty(const mpv_event_property *prop)
             }
             m_tracks.append(track);
         }
+        m_subtitleShown = std::any_of(m_tracks.cbegin(), m_tracks.cend(), [](const QVariant &item) {
+            const QVariantMap track = item.toMap();
+            return track.value(QStringLiteral("type")) == QLatin1String("sub") && track.value(QStringLiteral("selected")).toBool();
+        });
         emit tracksChanged();
+        pickSubtitles();
     }
+}
+
+void MpvObject::setSubtitles(bool on)
+{
+    if (m_subtitles == on)
+        return;
+    m_subtitles = on;
+    emit subtitlesChanged();
+    if (on) {
+        m_subtitlesPicked = false;
+        pickSubtitles();
+    } else {
+        setOption(QStringLiteral("sid"), QStringLiteral("no"));
+    }
+}
+
+// mpv itself chooses when it opens a channel. But closed captions, usual on American channels, become a track only
+// after the start.
+void MpvObject::pickSubtitles()
+{
+    if (!m_subtitles || m_subtitlesPicked || m_loading)
+        return;
+    QString first;
+    for (const QVariant &item : std::as_const(m_tracks)) {
+        const QVariantMap track = item.toMap();
+        if (track.value(QStringLiteral("type")) != QLatin1String("sub"))
+            continue;
+        if (track.value(QStringLiteral("selected")).toBool()) {
+            m_subtitlesPicked = true;
+            return;
+        }
+        if (first.isEmpty())
+            first = track.value(QStringLiteral("id")).toString();
+    }
+    if (!first.isEmpty())
+        setOption(QStringLiteral("sid"), first);
 }
 
 void MpvObject::setLoading(bool loading)
@@ -322,15 +376,20 @@ void MpvObject::command(const QStringList &args)
     mpv_command_async(m_mpv, 0, argv.data());
 }
 
-void MpvObject::play(const QString &url, const QString &userAgent, const QString &referrer, bool pickQuality)
+void MpvObject::play(const QString &url, const QString &userAgent, const QString &referrer, bool pickQuality,
+                     bool viaProxy)
 {
     cancelLookup();
+    const Proxy *proxy = Proxy::instance();
+    m_net.setProxy(viaProxy && !bypassesProxy(QUrl(url).host()) ? proxy->server() : QNetworkProxy(QNetworkProxy::NoProxy));
+    m_subtitlesPicked = false;
     // "%length%value" needs no escaping, whatever the value contains.
     const auto opt = [](const char *key, const QString &value) {
         return QStringLiteral("%1=%%2%%3").arg(QLatin1String(key), QString::number(value.toUtf8().size()), value);
     };
     // Per-file options: the track choice of the previous channel means nothing on this one.
-    QStringList options{QStringLiteral("aid=auto"), QStringLiteral("sid=no"), QStringLiteral("pause=no")};
+    QStringList options{QStringLiteral("aid=auto"), m_subtitles ? QStringLiteral("sid=auto") : QStringLiteral("sid=no"), QStringLiteral("pause=no"),
+                        opt("http-proxy", viaProxy ? proxy->playerAddress() : QString())};
     if (!userAgent.isEmpty())
         options << opt("user-agent", userAgent);
     if (!referrer.isEmpty())
@@ -441,5 +500,7 @@ void MpvObject::setVolume(double volume)
 
 void MpvObject::setOption(const QString &name, const QString &value)
 {
+    if (name == QLatin1String("sid"))
+        m_subtitlesPicked = true;
     command({QStringLiteral("set"), name, value});
 }
